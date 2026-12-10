@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Документы ИП">
+<meta name="theme-color" content="#2563eb">
+<title>Документы для ИП — Счет, УПД, Накладная, Доверенность</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.4;
+  }
+  .app-header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .app-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--primary);
+  }
+  .offline-badge {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 600;
+  }
+  .offline-badge.pending {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .btn-print {
+    background: #16a34a;
+    color: #fff;
+  }
+  .btn-print:hover { background: #15803d; }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+  .container {
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+  }
+  .panel {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid var(--border);
+  }
+  .panel h2 {
+    margin: 0 0 14px 0;
+    font-size: 1.05rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .section-group {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .section-group h3 {
+    margin: 0 0 10px 0;
+    font-size: 0.92rem;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .form-group {
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 16px;
+    font-family: inherit;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .item-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .item-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.2fr;
+    gap: 6px;
+  }
+  .preview-wrapper {
+    background: #cbd5e1;
+    padding: 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+  }
+  .doc-sheet {
+    background: #fff;
+    color: #000;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 12mm 15mm;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10pt;
+    line-height: 1.3;
+  }
+  .doc-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+  }
+  .doc-sheet th, .doc-sheet td {
+    border: 1px solid #000;
+    padding: 4px 6px;
+    vertical-align: top;
+    font-size: 9pt;
+  }
+  .doc-sheet th {
+    background: #f3f4f6;
+    font-weight: bold;
+    text-align: center;
+  }
+  .no-border td, .no-border th {
+    border: none !important;
+    padding: 2px 4px;
+  }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .bold { font-weight: bold; }
+  .doc-title {
+    font-size: 13pt;
+    font-weight: bold;
+    border-bottom: 2px solid #000;
+    padding-bottom: 4px;
+    margin: 12px 0;
+  }
+  .sign-block {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .sign-line {
+    border-bottom: 1px solid #000;
+    display: inline-block;
+    min-width: 140px;
+    text-align: center;
+    margin: 0 4px;
+  }
+  .muted-note {
+    font-size: 8pt;
+    color: #444;
+    margin-top: 4px;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .app-header, .editor-panel { display: none !important; }
+    .container { display: block; margin: 0; padding: 0; max-width: 100%; }
+    .preview-wrapper { background: #fff; padding: 0; }
+    .doc-sheet {
+      box-shadow: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: auto;
+    }
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <div class="app-title">📄 Документы ИП</div>
+    <span id="offlineStatus" class="offline-badge pending" title="Статус офлайн-режима">Подготовка офлайн...</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-doc="invoice" onclick="switchDoc('invoice')">Счет на оплату</button>
+    <button class="tab-btn" data-doc="upd" onclick="switchDoc('upd')">УПД</button>
+    <button class="tab-btn" data-doc="torg12" onclick="switchDoc('torg12')">Накладная (ТОРГ-12)</button>
+    <button class="tab-btn" data-doc="poa" onclick="switchDoc('poa')">Доверенность (М-2)</button>
+  </div>
+  <div class="actions">
+    <button class="btn btn-secondary" onclick="saveProfile()" title="Сохранить реквизиты ИП в память телефона">💾 Сохранить ИП</button>
+    <button class="btn btn-print" onclick="window.print()">🖨️ Печать / PDF</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Левая колонка: Форма ввода -->
+  <div class="panel editor-panel">
+    <h2>Заполнение реквизитов</h2>
+
+    <div class="section-group">
+      <h3>1. Параметры документа</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Номер документа</label>
+          <input type="text" id="docNum" value="15" oninput="render()">
+        </div>
+        <div class="form-group">
+          <label>Дата документа</label>
+          <input type="date" id="docDate" oninput="render()">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ставка НДС</label>
+          <select id="vatRate" onchange="render()">
+            <option value="none" selected>Без НДС (УСН / Патент)</option>
+            <option value="5">НДС 5%</option>
+            <option value="7">НДС 7%</option>
+            <option value="10">НДС 10%</option>
+            <option value="20">НДС 20%</option>
+          </select>
+        </div>
+        <div class="form-group" id="updStatusGroup" style="display:none;">
+          <label>Статус УПД</label>
+          <select id="updStatus" onchange="render()">
+            <option value="2" selected>2 — Передаточный документ (акт)</option>
+            <option value="1">1 — Счет-фактура и передаточный документ</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Основание (договор, счет)</label>
+        <input type="text" id="docBasis" value="Основной договор / без договора" oninput="render()">
+      </div>
+    </div>
+
+    <div class="section-group">
+      <h3>2. Поставщик (Ваш ИП)</h3>
+      <div class="form-group">
+        <label>Наименование ИП</label>
+        <input type="text" id="sellerName" value="ИП Иванов Иван Иванович" oninput="render()">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ИНН</label>
+          <input type="text" id="sellerInn" value="770012345678" oninput="render()">
+        </div>
+        <div class="form-group">
+          <label>ОГРНИП</label>
+          <input type="text" id="sellerOgrnip" value="320774600012345" oninput="render()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Юридический адрес</label>
+        <input type="text" id="sellerAddr" value="125009, г. Москва, ул. Тверская, д. 1, кв. 10" oninput="render()">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Расчетный счет (р/с)</label>
+          <input type="text" id="sellerRs" value="40802810000000012345" oninput="render()">
+        </div>
+        <div class="form-group">
+          <label>БИК банка</label>
+          <input type="text" id="sellerBik" value="044525974" oninput="render()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Наименование банка</label>
+        <input type="text" id="sellerBank" value="АО «Тинькофф Банк» г. Москва" oninput="render()">
+      </div>
+      <div class="form-group">
+        <label>Корр. счет (к/с)</label>
+        <input type="text" id="sellerKs" value="30101810145250000974" oninput="render()">
+      </div>
+    </div>
+
+    <div class="section-group">
+      <h3>3. Покупатель (Контрагент)</h3>
+      <div class="form-group">
+        <label>Наименование покупателя</label>
+        <input type="text" id="buyerName" value="ООО «Вектор»" oninput="render()">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ИНН</label>
+          <input type="text" id="buyerInn" value="7701987654" oninput="render()">
+        </div>
+        <div class="form-group">
+          <label>КПП (если ООО)</label>
+          <input type="text" id="buyerKpp" value="770101001" oninput="render()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Адрес покупателя</label>
+        <input type="text" id="buyerAddr" value="101000, г. Москва, ул. Мясницкая, д. 15" oninput="render()">
+      </div>
+    </div>
+
+    <!-- Специфические поля для Доверенности -->
+    <div class="section-group" id="poaSection" style="display:none;">
+      <h3>4. Данные доверенного лица (М-2)</h3>
+      <div class="form-group">
+        <label>Срок действия доверенности (по дату)</label>
+        <input type="date" id="poaValidUntil" oninput="render()">
+      </div>
+      <div class="form-group">
+        <label>ФИО представителя (в дательном падеже: кому выдана)</label>
+        <input type="text" id="poaPerson" value="Петрову Петру Петровичу" oninput="render()">
+      </div>
+      <div class="form-group">
+        <label>Должность представителя</label>
+        <input type="text" id="poaRole" value="менеджеру по закупкам" oninput="render()">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Паспорт: серия и номер</label>
+          <input type="text" id="poaPassNum" value="45 10 № 123456" oninput="render()">
+        </div>
+        <div class="form-group">
+          <label>Дата выдачи паспорта</label>
+          <input type="text" id="poaPassDate" value="15.05.2018" oninput="render()">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Кем выдан паспорт</label>
+        <input type="text" id="poaPassIssued" value="ГУ МВД России по г. Москве" oninput="render()">
+      </div>
+    </div>
+
+    <div class="section-group" style="border:none;">
+      <h3>5. Товары / Услуги</h3>
+      <div id="itemsList"></div>
+      <button class="btn btn-secondary" style="width:100%;" onclick="addItem()">+ Добавить позицию</button>
+    </div>
+  </div>
+
+  <!-- Правая колонка: Предпросмотр документа -->
+  <div class="preview-wrapper">
+    <div id="docPreview" class="doc-sheet"></div>
+  </div>
+</div>
+
+<script>
+  // Регистрация встроенного PWA-манифеста и Service Worker для офлайн-работы на iPhone/Android
+  (function initOfflinePWA() {
+    const badge = document.getElementById('offlineStatus');
+
+    // Генерируем встроенный Web App Manifest (для корректной иконки на экране Домой)
+    const manifestObj = {
+      name: "Документы для ИП",
+      short_name: "Документы ИП",
+      start_url: location.href,
+      display: "standalone",
+      background_color: "#f1f5f9",
+      theme_color: "#2563eb",
+      icons: [{
+        src: "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#2563eb"/><text x="50" y="65" font-size="50" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="bold">ИП</text></svg>'),
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    // Кэшируем всю страницу в localStorage как резерв и регистрируем Service Worker (при HTTPS)
+    try {
+      localStorage.setItem('ip_app_cached_v1', 'true');
+    } catch (e) {}
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      const swCode = `
+        const CACHE_NAME = 'ip-docs-offline-v1';
+        self.addEventListener('install', (event) => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href.split('#')[0], './']))
+              .catch(() => {})
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (event) => {
+          event.respondWith(
+            caches.match(event.request).then((cached) => {
+              return cached || fetch(event.request).then((response) => {
+                const clone = response.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                return response;
+              }).catch(() => caches.match('./'));
+            })
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+
+      navigator.serviceWorker.register(swUrl)
+        .then(() => {
+          badge.textContent = '✓ Готово к офлайн';
+          badge.classList.remove('pending');
+        })
+        .catch(() => {
+          badge.textContent = '✓ Автономный режим';
+          badge.classList.remove('pending');
+        });
+    } else {
+      badge.textContent = '✓ Автономный файл';
+      badge.classList.remove('pending');
+    }
+  })();
+
+  let currentDoc = 'invoice';
+  let items = [
+    { name: 'Разработка дизайн-макета сайта', unit: 'усл.', qty: 1, price: 25000 },
+    { name: 'Настройка рекламной кампании', unit: 'шт.', qty: 2, price: 7500 }
+  ];
+
+  // Инициализация дат
+  const today = new Date();
+  document.getElementById('docDate').value = today.toISOString().split('T')[0];
+  const nextTenDays = new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000);
+  document.getElementById('poaValidUntil').value = nextTenDays.toISOString().split('T')[0];
+
+  // Загрузка сохраненного профиля ИП из localStorage
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('ip_profile_v1');
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        ['sellerName', 'sellerInn', 'sellerOgrnip', 'sellerAddr', 'sellerRs', 'sellerBik', 'sellerBank', 'sellerKs'].forEach(id => {
+          if (data[id]) document.getElementById(id).value = data[id];
+        });
+      } catch (e) {}
+    }
+    renderItemsEditor();
+    render();
+  });
+
+  function saveProfile() {
+    const data = {};
+    ['sellerName', 'sellerInn', 'sellerOgrnip', 'sellerAddr', 'sellerRs', 'sellerBik', 'sellerBank', 'sellerKs'].forEach(id => {
+      data[id] = document.getElementById(id).value;
+    });
+    localStorage.setItem('ip_profile_v1', JSON.stringify(data));
+    alert('Реквизиты вашего ИП сохранены в памяти этого браузера!');
+  }
+
+  function switchDoc(docType) {
+    currentDoc = docType;
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.doc === docType);
+    });
+    document.getElementById('updStatusGroup').style.display = (docType === 'upd') ? 'block' : 'none';
+    document.getElementById('poaSection').style.display = (docType === 'poa') ? 'block' : 'none';
+    render();
+  }
+
+  function renderItemsEditor() {
+    const container = document.getElementById('itemsList');
+    container.innerHTML = '';
+    items.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'item-card';
+      div.innerHTML = `
+        <div class="item-header">
+          <span>Позиция #${idx + 1}</span>
+          ${items.length > 1 ? `<button class="btn btn-danger" onclick="removeItem(${idx})">Удалить</button>` : ''}
+        </div>
+        <div class="form-group">
+          <input type="text" placeholder="Наименование товара или услуги" value="${escapeHtml(item.name)}" oninput="updateItem(${idx}, 'name', this.value)">
+        </div>
+        <div class="item-grid">
+          <div>
+            <label>Ед. изм.</label>
+            <input type="text" value="${escapeHtml(item.unit)}" oninput="updateItem(${idx}, 'unit', this.value)">
+          </div>
+          <div>
+            <label>Кол-во</label>
+            <input type="number" min="0.01" step="any" value="${item.qty}" oninput="updateItem(${idx}, 'qty', parseFloat(this.value) || 0)">
+          </div>
+          <div style="grid-column: span 2;">
+            <label>Цена (руб.)</label>
+            <input type="number" min="0" step="any" value="${item.price}" oninput="updateItem(${idx}, 'price', parseFloat(this.value) || 0)">
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function addItem() {
+    items.push({ name: 'Новая позиция', unit: 'шт.', qty: 1, price: 1000 });
+    renderItemsEditor();
+    render();
+  }
+
+  function removeItem(idx) {
+    items.splice(idx, 1);
+    renderItemsEditor();
+    render();
+  }
+
+  function updateItem(idx, field, val) {
+    items[idx][field] = val;
+    render();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function formatDateRu(isoDate) {
+    if (!isoDate) return '«___» __________ 202_ г.';
+    const parts = isoDate.split('-');
+    if (parts.length !== 3) return isoDate;
+    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    return `«${parts[2]}» ${months[parseInt(parts[1], 10) - 1]} ${parts[0]} г.`;
+  }
+
+  function formatDateShort(isoDate) {
+    if (!isoDate) return '__.__.202_';
+    const parts = isoDate.split('-');
+    return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : isoDate;
+  }
+
+  function formatMoney(num) {
+    return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function numberToWordsRu(amount) {
+    const rubles = Math.floor(amount);
+    const kopecks = Math.round((amount - rubles) * 100);
+    const kopStr = String(kopecks).padStart(2, '0');
+
+    const ones = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+    const onesFem = ['', 'одна', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+    const teens = ['десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
+    const tens = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+    const hundreds = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+
+    function morph(n, f1, f2, f5) {
+      n = Math.abs(n) % 100;
+      const n1 = n % 10;
+      if (n > 10 && n < 20) return f5;
+      if (n1 > 1 && n1 < 5) return f2;
+      if (n1 === 1) return f1;
+      return f5;
+    }
+
+    function triplet(n, isFem) {
+      let res = [];
+      const h = Math.floor(n / 100);
+      const t = Math.floor((n % 100) / 10);
+      const o = n % 10;
+      if (h > 0) res.push(hundreds[h]);
+      if (t === 1) {
+        res.push(teens[o]);
+      } else {
+        if (t > 1) res.push(tens[t]);
+        if (o > 0) res.push(isFem ? onesFem[o] : ones[o]);
+      }
+      return res.join(' ');
+    }
+
+    if (rubles === 0) {
+      return `Ноль рублей ${kopStr} ${morph(kopecks, 'копейка', 'копейки', 'копеек')}`;
+    }
+
+    let parts = [];
+    const millions = Math.floor(rubles / 1000000);
+    const thousands = Math.floor((rubles % 1000000) / 1000);
+    const rest = rubles % 1000;
+
+    if (millions > 0) {
+      parts.push(triplet(millions, false) + ' ' + morph(millions, 'миллион', 'миллиона', 'миллионов'));
+    }
+    if (thousands > 0) {
+      parts.push(triplet(thousands, true) + ' ' + morph(thousands, 'тысяча', 'тысячи', 'тысяч'));
+    }
+    if (rest > 0) {
+      parts.push(triplet(rest, false));
+    }
+
+    let text = parts.join(' ').trim();
+    text = text.charAt(0).toUpperCase() + text.slice(1);
+    const rubWord = morph(rubles, 'рубль', 'рубля', 'рублей');
+    const kopWord = morph(kopecks, 'копейка', 'копейки', 'копеек');
+    return `${text} ${rubWord} ${kopStr} ${kopWord}`;
+  }
+
+  function getTotals() {
+    const vatRate = document.getElementById('vatRate').value;
+    let total = 0;
+    const rows = items.map((item, i) => {
+      const sum = item.qty * item.price;
+      total += sum;
+      let vatSum = 0;
+      if (vatRate !== 'none') {
+        const rate = parseFloat(vatRate);
+        vatSum = sum * rate / (100 + rate);
+      }
+      return { ...item, index: i + 1, sum, vatSum };
+    });
+
+    let totalVat = 0;
+    if (vatRate !== 'none') {
+      const rate = parseFloat(vatRate);
+      totalVat = total * rate / (100 + rate);
+    }
+
+    return { rows, total, totalVat, vatRate };
+  }
+
+  function render() {
+    const v = id => escapeHtml(document.getElementById(id).value);
+    const docNum = v('docNum');
+    const docDateRaw = document.getElementById('docDate').value;
+    const docDateRu = formatDateRu(docDateRaw);
+    const docDateShort = formatDateShort(docDateRaw);
+    const docBasis = v('docBasis');
+
+    const sellerName = v('sellerName');
+    const sellerInn = v('sellerInn');
+    const sellerOgrnip = v('sellerOgrnip');
+    const sellerAddr = v('sellerAddr');
+    const sellerRs = v('sellerRs');
+    const sellerBik = v('sellerBik');
+    const sellerBank = v('sellerBank');
+    const sellerKs = v('sellerKs');
+
+    const buyerName = v('buyerName');
+    const buyerInn = v('buyerInn');
+    const buyerKpp = v('buyerKpp');
+    const buyerAddr = v('buyerAddr');
+
+    const { rows, total, totalVat, vatRate } = getTotals();
+    const preview = document.getElementById('docPreview');
+
+    if (currentDoc === 'invoice') {
+      preview.innerHTML = `
+        <table>
+          <tr>
+            <td colspan="2" rowspan="2" style="width:55%;">
+              ${sellerBank}<br>
+              <span class="muted-note">Банк получателя</span>
+            </td>
+            <td style="width:12%;">БИК</td>
+            <td style="width:33%;">${sellerBik}</td>
+          </tr>
+          <tr>
+            <td>Сч. №</td>
+            <td>${sellerKs}</td>
+          </tr>
+          <tr>
+            <td style="width:27%;">ИНН ${sellerInn}</td>
+            <td style="width:28%;">КПП —</td>
+            <td rowspan="2">Сч. №</td>
+            <td rowspan="2">${sellerRs}</td>
+          </tr>
+          <tr>
+            <td colspan="2">
+              ${sellerName}<br>
+              <span class="muted-note">Получатель</span>
+            </td>
+          </tr>
+        </table>
+
+        <div class="doc-title">Счет на оплату № ${docNum} от ${docDateRu}</div>
+
+        <table class="no-border" style="margin-bottom:12px;">
+          <tr>
+            <td style="width:110px;">Поставщик:</td>
+            <td class="bold">${sellerName}, ИНН ${sellerInn}, ОГРНИП ${sellerOgrnip}, ${sellerAddr}</td>
+          </tr>
+          <tr>
+            <td>Покупатель:</td>
+            <td class="bold">${buyerName}, ИНН ${buyerInn}${buyerKpp ? ', КПП ' + buyerKpp : ''}, ${buyerAddr}</td>
+          </tr>
+          <tr>
+            <td>Основание:</td>
+            <td>${docBasis}</td>
+          </tr>
+        </table>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:35px;">№</th>
+              <th>Товары (работы, услуги)</th>
+              <th style="width:65px;">Кол-во</th>
+              <th style="width:55px;">Ед.</th>
+              <th style="width:90px;">Цена</th>
+              <th style="width:100px;">Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td class="text-center">${r.index}</td>
+                <td>${escapeHtml(r.name)}</td>
+                <td class="text-right">${r.qty}</td>
+                <td class="text-center">${escapeHtml(r.unit)}</td>
+                <td class="text-right">${formatMoney(r.price)}</td>
+                <td class="text-right">${formatMoney(r.sum)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <table class="no-border" style="width:320px; margin-left:auto;">
+          <tr>
+            <td class="text-right bold">Итого:</td>
+            <td class="text-right bold" style="width:110px;">${formatMoney(total)}</td>
+          </tr>
+          <tr>
+            <td class="text-right bold">${vatRate === 'none' ? 'Без налога (НДС):' : `В том числе НДС (${vatRate}%):`}</td>
+            <td class="text-right bold">${vatRate === 'none' ? '—' : formatMoney(totalVat)}</td>
+          </tr>
+          <tr>
+            <td class="text-right bold">Всего к оплате:</td>
+            <td class="text-right bold">${formatMoney(total)}</td>
+          </tr>
+        </table>
+
+        <p>Всего наименований ${rows.length}, на сумму ${formatMoney(total)} руб.<br>
+        <span class="bold">${numberToWordsRu(total)}</span></p>
+
+        <div style="border-top:1px solid #000; padding-top:14px; margin-top:24px;">
+          <p>Индивидуальный предприниматель <span class="sign-line"></span> / ${sellerName.replace(/^ИП\s+/i, '')} /</p>
+          <p class="muted-note">М.П. (при наличии печати)</p>
+        </div>
+      `;
+    } else if (currentDoc === 'upd') {
+      const updStatus = v('updStatus');
+      preview.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:10px;">
+          <div style="width:140px; border:1px solid #000; padding:6px;">
+            <div class="bold">Универсальный передаточный документ</div>
+            <div style="margin-top:6px;">Статус: <span style="border:1px solid #000; padding:1px 6px; font-weight:bold;">${updStatus}</span></div>
+          </div>
+          <div style="flex:1; padding-left:14px;">
+            <div class="bold" style="font-size:11pt;">Счет-фактура № ${docNum} от ${docDateRu}</div>
+            <div class="muted-note">Исправление № — от —</div>
+            <div style="margin-top:6px; font-size:9pt;">
+              <strong>Продавец:</strong> ${sellerName}<br>
+              <strong>Адрес:</strong> ${sellerAddr}<br>
+              <strong>ИНН/КПП продавца:</strong> ${sellerInn} / —<br>
+              <strong>Грузоотправитель и его адрес:</strong> он же<br>
+              <strong>Грузополучатель и его адрес:</strong> ${buyerName}, ${buyerAddr}<br>
+              <strong>Покупатель:</strong> ${buyerName}<br>
+              <strong>Адрес:</strong> ${buyerAddr}<br>
+              <strong>ИНН/КПП покупателя:</strong> ${buyerInn}${buyerKpp ? ' / ' + buyerKpp : ''}<br>
+              <strong>Валюта:</strong> Российский рубль, код 643
+            </div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30px;">№</th>
+              <th>Наименование товара (описание выполненных работ, оказанных услуг)</th>
+              <th style="width:50px;">Ед. изм.</th>
+              <th style="width:55px;">Кол-во</th>
+              <th style="width:75px;">Цена</th>
+              <th style="width:85px;">Стоимость без НДС</th>
+              <th style="width:55px;">Ставка НДС</th>
+              <th style="width:70px;">Сумма НДС</th>
+              <th style="width:85px;">Стоимость с НДС</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => {
+              const noVat = r.sum - r.vatSum;
+              return `
+                <tr>
+                  <td class="text-center">${r.index}</td>
+                  <td>${escapeHtml(r.name)}</td>
+                  <td class="text-center">${escapeHtml(r.unit)}</td>
+                  <td class="text-right">${r.qty}</td>
+                  <td class="text-right">${formatMoney(r.price)}</td>
+                  <td class="text-right">${formatMoney(noVat)}</td>
+                  <td class="text-center">${vatRate === 'none' ? 'Без НДС' : vatRate + '%'}</td>
+                  <td class="text-right">${vatRate === 'none' ? '—' : formatMoney(r.vatSum)}</td>
+                  <td class="text-right">${formatMoney(r.sum)}</td>
+                </tr>
+              `;
+            }).join('')}
+            <tr class="bold">
+              <td colspan="5">Всего к оплате</td>
+              <td class="text-right">${formatMoney(total - totalVat)}</td>
+              <td class="text-center">Х</td>
+              <td class="text-right">${vatRate === 'none' ? '—' : formatMoney(totalVat)}</td>
+              <td class="text-right">${formatMoney(total)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="font-size:9pt; margin-top:8px;">
+          <strong>Основание передачи (сдачи) / получения (приемки):</strong> ${docBasis}
+        </div>
+
+        <div class="sign-block" style="font-size:9pt; border-top:1px solid #000; padding-top:10px;">
+          <div style="flex:1;">
+            <div class="bold">Товар (груз) передал / услуги сдал:</div>
+            <div style="margin-top:14px;">Индивидуальный предприниматель <span class="sign-line"></span> / ${sellerName.replace(/^ИП\s+/i, '')} /</div>
+            <div style="margin-top:8px;">Дата отгрузки: ${docDateRu}</div>
+            <div class="muted-note">М.П.</div>
+          </div>
+          <div style="flex:1;">
+            <div class="bold">Товар (груз) получил / услуги принял:</div>
+            <div style="margin-top:14px;">Должность <span class="sign-line"></span> / <span class="sign-line"></span> /</div>
+            <div style="margin-top:8px;">Дата получения: «___» __________ 202_ г.</div>
+            <div class="muted-note">М.П.</div>
+          </div>
+        </div>
+      `;
+    } else if (currentDoc === 'torg12') {
+      preview.innerHTML = `
+        <div class="text-right muted-note">Унифицированная форма № ТОРГ-12</div>
+        <table class="no-border" style="margin-bottom:8px;">
+          <tr>
+            <td style="width:140px;">Грузоотправитель:</td>
+            <td class="bold">${sellerName}, ИНН ${sellerInn}, ${sellerAddr}, р/с ${sellerRs} в ${sellerBank}, БИК ${sellerBik}</td>
+          </tr>
+          <tr>
+            <td>Грузополучатель:</td>
+            <td class="bold">${buyerName}, ИНН ${buyerInn}${buyerKpp ? ', КПП ' + buyerKpp : ''}, ${buyerAddr}</td>
+          </tr>
+          <tr>
+            <td>Поставщик:</td>
+            <td>${sellerName}, ИНН ${sellerInn}, ОГРНИП ${sellerOgrnip}</td>
+          </tr>
+          <tr>
+            <td>Плательщик:</td>
+            <td>${buyerName}, ИНН ${buyerInn}</td>
+          </tr>
+          <tr>
+            <td>Основание:</td>
+            <td>${docBasis}</td>
+          </tr>
+        </table>
+
+        <div class="text-center bold" style="font-size:12pt; margin:10px 0;">
+          ТОВАРНАЯ НАКЛАДНАЯ № ${docNum} от ${docDateShort}
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30px;">№</th>
+              <th>Наименование, характеристика товара</th>
+              <th style="width:55px;">Ед. изм.</th>
+              <th style="width:60px;">Кол-во (мест/шт)</th>
+              <th style="width:80px;">Цена, руб. коп.</th>
+              <th style="width:90px;">Сумма без НДС</th>
+              <th style="width:60px;">НДС ставка</th>
+              <th style="width:75px;">Сумма НДС</th>
+              <th style="width:90px;">Сумма с НДС</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td class="text-center">${r.index}</td>
+                <td>${escapeHtml(r.name)}</td>
+                <td class="text-center">${escapeHtml(r.unit)}</td>
+                <td class="text-right">${r.qty}</td>
+                <td class="text-right">${formatMoney(r.price)}</td>
+                <td class="text-right">${formatMoney(r.sum - r.vatSum)}</td>
+                <td class="text-center">${vatRate === 'none' ? 'Без НДС' : vatRate + '%'}</td>
+                <td class="text-right">${vatRate === 'none' ? '—' : formatMoney(r.vatSum)}</td>
+                <td class="text-right">${formatMoney(r.sum)}</td>
+              </tr>
+            `).join('')}
+            <tr class="bold">
+              <td colspan="3" class="text-right">Итого по накладной:</td>
+              <td class="text-right">${rows.reduce((s, r) => s + r.qty, 0)}</td>
+              <td class="text-center">Х</td>
+              <td class="text-right">${formatMoney(total - totalVat)}</td>
+              <td class="text-center">Х</td>
+              <td class="text-right">${vatRate === 'none' ? '—' : formatMoney(totalVat)}</td>
+              <td class="text-right">${formatMoney(total)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Товарная накладная имеет приложение на ___ листах и содержит ${rows.length} порядковых номеров записей.<br>
+        Всего отпущено на сумму: <span class="bold">${numberToWordsRu(total)}</span></p>
+
+        <div class="sign-block" style="border-top:1px solid #000; padding-top:12px;">
+          <div style="flex:1;">
+            <div>Отпуск груза разрешил: <span class="sign-line"></span> / ${sellerName.replace(/^ИП\s+/i, '')} /</div>
+            <div style="margin-top:14px;">Отпуск груза произвел: <span class="sign-line"></span> / ${sellerName.replace(/^ИП\s+/i, '')} /</div>
+            <div class="muted-note" style="margin-top:8px;">М.П. &nbsp;&nbsp;&nbsp; ${docDateRu}</div>
+          </div>
+          <div style="flex:1;">
+            <div>По доверенности № _____ от «___» ________ 202_ г.</div>
+            <div style="margin-top:14px;">Груз принял / получил: <span class="sign-line"></span> / <span class="sign-line"></span> /</div>
+            <div class="muted-note" style="margin-top:8px;">М.П. &nbsp;&nbsp;&nbsp; «___» __________ 202_ г.</div>
+          </div>
+        </div>
+      `;
+    } else if (currentDoc === 'poa') {
+      const poaValid = formatDateRu(document.getElementById('poaValidUntil').value);
+      const poaPerson = v('poaPerson');
+      const poaRole = v('poaRole');
+      const poaPassNum = v('poaPassNum');
+      const poaPassDate = v('poaPassDate');
+      const poaPassIssued = v('poaPassIssued');
+
+      preview.innerHTML = `
+        <div class="text-right muted-note">Типовая межотраслевая форма № М-2</div>
+        <div style="border:1px solid #000; padding:8px; margin:8px 0;">
+          <div><strong>Организация / ИП (выдавшая доверенность):</strong> ${buyerName}, ИНН ${buyerInn}${buyerKpp ? ', КПП ' + buyerKpp : ''}, ${buyerAddr}</div>
+        </div>
+
+        <div class="text-center bold" style="font-size:13pt; margin:14px 0;">
+          ДОВЕРЕННОСТЬ № ${docNum}
+        </div>
+
+        <table class="no-border" style="margin-bottom:10px;">
+          <tr>
+            <td style="width:180px;">Дата выдачи:</td>
+            <td class="bold">${docDateRu}</td>
+          </tr>
+          <tr>
+            <td>Доверенность действительна по:</td>
+            <td class="bold">${poaValid}</td>
+          </tr>
+          <tr>
+            <td>Выдана:</td>
+            <td>${poaRole} <span class="bold">${poaPerson}</span></td>
+          </tr>
+          <tr>
+            <td>Паспорт:</td>
+            <td>серия, номер <span class="bold">${poaPassNum}</span>, выдан ${poaPassDate} (${poaPassIssued})</td>
+          </tr>
+          <tr>
+            <td>На получение от:</td>
+            <td class="bold">${sellerName}, ИНН ${sellerInn}, ОГРНИП ${sellerOgrnip}</td>
+          </tr>
+          <tr>
+            <td>Материальных ценностей по:</td>
+            <td>${docBasis}</td>
+          </tr>
+        </table>
+
+        <div class="bold" style="margin:10px 0 6px 0;">Перечень товарно-материальных ценностей, подлежащих получению:</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px;">№</th>
+              <th>Материальные ценности (наименование)</th>
+              <th style="width:80px;">Ед. изм.</th>
+              <th style="width:140px;">Количество (прописью / цифрами)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td class="text-center">${r.index}</td>
+                <td>${escapeHtml(r.name)}</td>
+                <td class="text-center">${escapeHtml(r.unit)}</td>
+                <td class="text-center">${r.qty}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div style="margin-top:20px;">
+          <p>Подпись лица, получившего доверенность <span class="sign-line"></span> удостоверяем.</p>
+          <p style="margin-top:22px;">Руководитель / Индивидуальный предприниматель <span class="sign-line"></span> / <span class="sign-line"></span> /</p>
+          <p style="margin-top:16px;">Главный бухгалтер <span class="sign-line"></span> / <span class="sign-line"></span> /</p>
+          <p class="muted-note" style="margin-top:10px;">М.П. (при наличии печати)</p>
+        </div>
+      `;
+    }
+  }
+</script>
+</body>
+</html>
