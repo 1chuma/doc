@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <title>Документы ИП: Счёт, УПД, Доверенность, ТТН, Покупка</title>
-  <!-- Библиотеки html2canvas + jsPDF для прямого скачивания PDF файла на iPhone без системного window.print() -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
@@ -210,7 +209,7 @@
       min-height: 18px;
     }
 
-    /* Предпросмотр листа A4 под экран iPhone 16 Pro */
+    /* Предпросмотр вертикального листа A4 (794 x 1123 px) */
     .preview-viewport {
       width: 100%;
       background: #cbd5e1;
@@ -221,23 +220,75 @@
     .preview-scaler {
       transform-origin: top left;
       width: 794px;
+      height: 1123px;
     }
 
     .doc-sheet {
       width: 794px;
-      min-height: 520px;
+      height: 1123px;
       background: #ffffff;
       color: #000000;
-      padding: 36px 42px;
+      padding: 36px 40px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-      font-family: "Times New Roman", Times, Georgia, serif;
-      font-size: 13.5px;
-      line-height: 1.38;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      line-height: 1.3;
       position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Шапка банковских реквизитов — строго по структуре Счет ИП.docx */
+    table.bank-header-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 11.5px;
+    }
+    table.bank-header-table td {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+    .bank-cell-top {
+      min-height: 34px;
+    }
+    .bank-sub {
+      font-size: 9.5px;
+      color: #111;
+      margin-top: 8px;
+    }
+
+    .invoice-main-title {
+      font-size: 16px;
+      font-weight: 700;
+      padding-bottom: 7px;
+      border-bottom: 2px solid #000;
+      margin-bottom: 12px;
+    }
+
+    .invoice-parties {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    .invoice-parties td {
+      padding: 4px 2px;
+      vertical-align: top;
+    }
+    .invoice-parties td.party-label {
+      width: 102px;
+      font-weight: 400;
+      color: #000;
+    }
+    .invoice-parties td.party-val {
+      font-weight: 700;
+      color: #000;
     }
 
     .doc-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       text-align: center;
       margin-bottom: 14px;
@@ -254,20 +305,114 @@
     table.doc-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 10px 0 14px;
-      font-size: 12.5px;
+      margin: 6px 0 10px;
+      font-size: 11.5px;
     }
     table.doc-table th,
     table.doc-table td {
       border: 1px solid #000;
-      padding: 5px 7px;
+      padding: 5px 6px;
       text-align: left;
-      vertical-align: top;
+      vertical-align: middle;
     }
-    table.doc-table th { background: #f3f4f6; }
+    table.doc-table th {
+      background: #ffffff;
+      font-weight: 700;
+      text-align: center;
+    }
+    table.doc-table td.center { text-align: center; }
     table.doc-table td.num, table.doc-table th.num { text-align: right; white-space: nowrap; }
 
-    /* Печать и подпись в натуральных размерах поверх надписей */
+    .invoice-totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 2px;
+      margin-bottom: 10px;
+    }
+    .invoice-totals-table td {
+      padding: 2px 4px;
+    }
+    .invoice-totals-table td.tot-label {
+      text-align: right;
+      font-weight: 700;
+      padding-right: 12px;
+    }
+    .invoice-totals-table td.tot-val {
+      width: 105px;
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+      border-bottom: none;
+    }
+
+    .amount-words-block {
+      padding-bottom: 12px;
+      border-bottom: 2px solid #000;
+      margin-bottom: 22px;
+      font-size: 12px;
+    }
+    .amount-words-block .sum-line {
+      margin-bottom: 4px;
+    }
+    .amount-words-block .sum-words {
+      font-weight: 700;
+    }
+
+    /* Строка «Руководитель [линия подписи] ИП Трошина Н.В.» + печать и подпись поверх */
+    .invoice-sign-row {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      min-height: 120px;
+      padding-top: 26px;
+      font-size: 12px;
+    }
+    .invoice-sign-label {
+      font-weight: 700;
+      position: relative;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    .invoice-sign-line {
+      width: 215px;
+      border-bottom: 1px solid #000;
+      height: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .invoice-sign-fio {
+      font-weight: 700;
+      position: relative;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    .inv-mark-sign {
+      position: absolute;
+      left: 112px;
+      top: 2px;
+      width: 125px;
+      height: 68px;
+      object-fit: contain;
+      z-index: 20;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+    .inv-mark-stamp {
+      position: absolute;
+      left: 162px;
+      top: -18px;
+      width: 148px;
+      height: 148px;
+      object-fit: contain;
+      z-index: 25;
+      opacity: 0.94;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    /* Стандартный блок подписей для УПД, Доверенности, ТТН */
     .sign-area {
       display: flex;
       justify-content: space-between;
@@ -323,6 +468,43 @@
       opacity: 0.94;
       pointer-events: none;
       mix-blend-mode: multiply;
+    }
+
+    /* Полноэкранная модалка предпросмотра готового PDF-листа */
+    .pdf-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.96);
+      display: flex;
+      flex-direction: column;
+    }
+    .pdf-modal-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+      background: #1e293b;
+      color: #fff;
+      border-bottom: 1px solid #334155;
+    }
+    .pdf-modal-body {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .pdf-preview-img {
+      width: 100%;
+      max-width: 794px;
+      height: auto;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+      border-radius: 4px;
     }
 
     /* Карточки истории */
@@ -403,11 +585,19 @@
         </label>
       </div>
 
-      <!-- Стандартные поля для Счёта, УПД, Доверенности, ТТН -->
-      <div id="salesMetaFields" class="grid grid-2" style="margin-top:10px;">
+      <!-- Покупатель для Счёта (без Основания / Договора) -->
+      <div id="invoiceBuyerField" class="grid" style="margin-top:10px;">
+        <label>
+          Покупатель (наименование, ИНН, КПП, адрес, телефон)
+          <input id="buyerInfoInvoice" placeholder="ООО «Альфа», ИНН 7701234567, КПП 770101001, г. Москва..." oninput="syncBuyerInputs(this.value)" />
+        </label>
+      </div>
+
+      <!-- Покупатель + Основание для УПД, Доверенности, ТТН -->
+      <div id="otherDocsMetaFields" class="grid grid-2 hidden" style="margin-top:10px;">
         <label>
           Покупатель / Контрагент (название, ИНН, адрес)
-          <input id="buyerInfo" placeholder="ООО «Альфа», ИНН 7701234567..." />
+          <input id="buyerInfoOther" placeholder="ООО «Альфа», ИНН 7701234567..." oninput="syncBuyerInputs(this.value)" />
         </label>
         <label>
           Основание / Договор
@@ -480,14 +670,14 @@
 
       <div class="actions">
         <button type="button" class="btn ok" onclick="saveToHistory()">Сохранить в историю</button>
-        <button type="button" class="btn" id="pdfDownloadBtn" onclick="downloadPdfFile()">Сохранить PDF на телефон</button>
+        <button type="button" class="btn" id="pdfDownloadBtn" onclick="openPdfModalPreview()">Сохранить PDF</button>
         <span id="docStatus" class="status-note"></span>
       </div>
     </div>
 
-    <!-- Адаптированный под экран iPhone 16 Pro предпросмотр -->
+    <!-- Вертикальный лист A4 -->
     <div class="panel">
-      <h3 style="margin-bottom:8px;">Предпросмотр листа A4</h3>
+      <h3 style="margin-bottom:8px;">Предпросмотр листа A4 (вертикальный)</h3>
       <div class="preview-viewport" id="previewViewport">
         <div class="preview-scaler" id="previewScaler">
           <div id="docPreview" class="doc-sheet"></div>
@@ -499,14 +689,17 @@
   <!-- ВКЛАДКА 2: ПРОФИЛЬ ИП -->
   <section id="profileTab" class="tab-section hidden">
     <div class="panel">
-      <h3>Профиль ИП (без зашивания в код)</h3>
+      <h3>Профиль ИП (реквизиты для шапки счёта и подписи)</h3>
       <div class="grid grid-2">
-        <label>ФИО ИП<input id="pFio" placeholder="Иванов Иван Иванович" /></label>
+        <label>ФИО ИП<input id="pFio" placeholder="Трошина Наталья Владимировна" /></label>
+        <label>Кратко для подписи<input id="pShortFio" placeholder="ИП Трошина Н.В." /></label>
         <label>ИНН ИП<input id="pInn" placeholder="123456789012" /></label>
         <label>ОГРНИП<input id="pOgrnip" placeholder="320123456789012" /></label>
-        <label>Адрес регистрации<input id="pAddress" placeholder="г. Москва, ..." /></label>
-        <label>Расчётный счёт (Р/С)<input id="pAccount" placeholder="40802810..." /></label>
-        <label>Банк, БИК и К/С<input id="pBank" placeholder="АО «Банк», БИК 044525..., к/с 30101810..." /></label>
+        <label>Адрес регистрации и телефон<input id="pAddress" placeholder="г. Москва, ул. ..., тел. +7..." /></label>
+        <label>Расчётный счёт получателя (Сч. №)<input id="pAccount" placeholder="40802810..." /></label>
+        <label>Банк получателя<input id="pBankName" placeholder="АО «ТБанк», г. Москва" /></label>
+        <label>БИК банка<input id="pBik" placeholder="044525974" /></label>
+        <label>Корр. счёт банка (Сч. №)<input id="pCorrAccount" placeholder="30101810145250000974" /></label>
       </div>
 
       <div class="grid grid-2" style="margin-top:12px;">
@@ -579,9 +772,19 @@
   </section>
 </div>
 
+<!-- Полноэкранный предпросмотр готового PDF-листа с кнопкой «Поделиться» -->
+<div id="pdfPreviewModal" class="pdf-modal-overlay hidden">
+  <div class="pdf-modal-bar">
+    <button type="button" class="btn sm sec" onclick="closePdfModal()">← Назад</button>
+    <strong style="font-size:14px;">Готовый PDF-лист (A4)</strong>
+    <button type="button" class="btn sm ok" id="sharePdfBtn" onclick="shareGeneratedPdf()">Поделиться</button>
+  </div>
+  <div class="pdf-modal-body" id="pdfModalBody"></div>
+</div>
+
 <script>
-  const PROFILE_KEY = 'ip_doc_studio_profile_v3';
-  const HISTORY_KEY = 'ip_doc_studio_history_v3';
+  const PROFILE_KEY = 'ip_doc_studio_profile_v4';
+  const HISTORY_KEY = 'ip_doc_studio_history_v4';
 
   const DOC_LABELS = {
     invoice: 'Счёт на оплату',
@@ -592,15 +795,28 @@
   };
 
   let profile = {
-    fio: '', inn: '', ogrnip: '', address: '', account: '', bank: '',
-    stampUrl: '', signUrl: ''
+    fio: '',
+    shortFio: '',
+    inn: '',
+    ogrnip: '',
+    address: '',
+    account: '',
+    bankName: '',
+    bik: '',
+    corrAccount: '',
+    stampUrl: '',
+    signUrl: ''
   };
+
+  let buyerSharedValue = '';
 
   let items = [
     { id: 1, name: '', unit: 'шт.', qty: 1, price: 0 }
   ];
 
   let historyList = [];
+  let preparedPdfBlob = null;
+  let preparedPdfFilename = 'document.pdf';
 
   function escapeHtml(str) {
     return String(str || '')
@@ -613,6 +829,92 @@
   function formatMoney(num) {
     const n = Number(num) || 0;
     return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatDateRu(isoDate) {
+    if (!isoDate) return '«___» __________ 202__ г.';
+    const parts = isoDate.split('-');
+    if (parts.length !== 3) return isoDate;
+    const months = [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    ];
+    const mIdx = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    return `${day} ${months[mIdx] || parts[1]} ${parts[0]} г.`;
+  }
+
+  function rubToWords(amount) {
+    const num = Math.max(0, Number(amount) || 0);
+    const rubles = Math.floor(num);
+    const kopecks = Math.round((num - rubles) * 100);
+
+    const onesMale = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+    const onesFemale = ['', 'одна', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
+    const teens = ['десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать'];
+    const tens = ['', '', 'двадцать', 'тридцать', 'сорок', 'пятьдесят', 'шестьдесят', 'семьдесят', 'восемьдесят', 'девяносто'];
+    const hundreds = ['', 'сто', 'двести', 'триста', 'четыреста', 'пятьсот', 'шестьсот', 'семьсот', 'восемьсот', 'девятьсот'];
+
+    function morph(n, f1, f2, f5) {
+      const m100 = n % 100;
+      const m10 = n % 10;
+      if (m100 >= 11 && m100 <= 19) return f5;
+      if (m10 === 1) return f1;
+      if (m10 >= 2 && m10 <= 4) return f2;
+      return f5;
+    }
+
+    function triadToWords(n, female) {
+      const res = [];
+      const h = Math.floor(n / 100);
+      const t = Math.floor((n % 100) / 10);
+      const o = n % 10;
+      if (h) res.push(hundreds[h]);
+      if (t === 1) {
+        res.push(teens[o]);
+      } else {
+        if (t > 1) res.push(tens[t]);
+        if (o > 0) res.push((female ? onesFemale : onesMale)[o]);
+      }
+      return res.join(' ');
+    }
+
+    let words = [];
+    if (rubles === 0) {
+      words.push('ноль');
+    } else {
+      const millions = Math.floor(rubles / 1000000);
+      const thousands = Math.floor((rubles % 1000000) / 1000);
+      const rest = rubles % 1000;
+
+      if (millions > 0) {
+        words.push(triadToWords(millions, false));
+        words.push(morph(millions, 'миллион', 'миллиона', 'миллионов'));
+      }
+      if (thousands > 0) {
+        words.push(triadToWords(thousands, true));
+        words.push(morph(thousands, 'тысяча', 'тысячи', 'тысяч'));
+      }
+      if (rest > 0) {
+        words.push(triadToWords(rest, false));
+      }
+    }
+
+    const rubWord = morph(rubles, 'рубль', 'рубля', 'рублей');
+    const kopStr = String(kopecks).padStart(2, '0');
+    const kopWord = morph(kopecks, 'копейка', 'копейки', 'копеек');
+
+    const full = `${words.join(' ')} ${rubWord} ${kopStr} ${kopWord}`;
+    return full.charAt(0).toUpperCase() + full.slice(1);
+  }
+
+  function syncBuyerInputs(val) {
+    buyerSharedValue = val;
+    const invEl = document.getElementById('buyerInfoInvoice');
+    const othEl = document.getElementById('buyerInfoOther');
+    if (invEl && invEl.value !== val) invEl.value = val;
+    if (othEl && othEl.value !== val) othEl.value = val;
+    renderAll();
   }
 
   function switchTab(tabId, btnEl) {
@@ -638,7 +940,6 @@
     el._t = setTimeout(() => { el.textContent = ''; }, 3500);
   }
 
-  /* --- Списки счетов для привязки покупки и фильтра --- */
   function refreshInvoiceSelectors() {
     const invoices = historyList.filter(x => x.type === 'invoice');
 
@@ -663,7 +964,6 @@
     }
   }
 
-  /* --- Позиции товаров --- */
   function renderItemsEditor() {
     const container = document.getElementById('itemsContainer');
     container.innerHTML = items.map((it, idx) => `
@@ -718,7 +1018,6 @@
     renderAll();
   }
 
-  /* --- Профиль ИП --- */
   function fileToDataUrl(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -744,20 +1043,26 @@
 
   function syncProfileToForm() {
     document.getElementById('pFio').value = profile.fio || '';
+    document.getElementById('pShortFio').value = profile.shortFio || '';
     document.getElementById('pInn').value = profile.inn || '';
     document.getElementById('pOgrnip').value = profile.ogrnip || '';
     document.getElementById('pAddress').value = profile.address || '';
     document.getElementById('pAccount').value = profile.account || '';
-    document.getElementById('pBank').value = profile.bank || '';
+    document.getElementById('pBankName').value = profile.bankName || '';
+    document.getElementById('pBik').value = profile.bik || '';
+    document.getElementById('pCorrAccount').value = profile.corrAccount || '';
   }
 
   function syncFormToProfile() {
     profile.fio = document.getElementById('pFio').value.trim();
+    profile.shortFio = document.getElementById('pShortFio').value.trim();
     profile.inn = document.getElementById('pInn').value.trim();
     profile.ogrnip = document.getElementById('pOgrnip').value.trim();
     profile.address = document.getElementById('pAddress').value.trim();
     profile.account = document.getElementById('pAccount').value.trim();
-    profile.bank = document.getElementById('pBank').value.trim();
+    profile.bankName = document.getElementById('pBankName').value.trim();
+    profile.bik = document.getElementById('pBik').value.trim();
+    profile.corrAccount = document.getElementById('pCorrAccount').value.trim();
   }
 
   function saveProfile() {
@@ -786,18 +1091,21 @@
 
   function resetProfile() {
     localStorage.removeItem(PROFILE_KEY);
-    profile = { fio: '', inn: '', ogrnip: '', address: '', account: '', bank: '', stampUrl: '', signUrl: '' };
+    profile = {
+      fio: '', shortFio: '', inn: '', ogrnip: '', address: '',
+      account: '', bankName: '', bik: '', corrAccount: '',
+      stampUrl: '', signUrl: ''
+    };
     syncProfileToForm();
     setStatus('profileStatus', 'Профиль очищен');
     renderAll();
   }
 
-  /* --- Сборка документа и предпросмотр --- */
   function getDocData() {
     const docType = document.getElementById('docType').value;
     const docNumber = document.getElementById('docNumber').value.trim() || '1';
     const docDate = document.getElementById('docDate').value || new Date().toISOString().slice(0, 10);
-    const buyerInfo = document.getElementById('buyerInfo').value.trim() || 'Не указан';
+    const buyerInfo = buyerSharedValue.trim() || 'Не указан';
     const docBasis = document.getElementById('docBasis').value.trim() || 'Без договора';
 
     const purchaseSupplier = document.getElementById('purchaseSupplier').value.trim() || 'Не указан';
@@ -851,7 +1159,7 @@
     const signHtml = (d.showSign && profile.signUrl)
       ? `<img src="${profile.signUrl}" class="mark-sign" alt="Подпись" />` : '';
 
-    const sellerName = escapeHtml(profile.fio || '________________');
+    const sellerName = escapeHtml(profile.shortFio || (profile.fio ? `ИП ${profile.fio}` : '________________'));
     return `
       <div class="sign-area">
         <div class="sign-box">
@@ -870,12 +1178,127 @@
     `;
   }
 
+  function renderInvoiceTemplateHtml(d) {
+    const ipFullName = profile.fio
+      ? `Индивидуальный предприниматель ${escapeHtml(profile.fio)}`
+      : 'Индивидуальный предприниматель ________________________';
+    const ipShortSign = escapeHtml(profile.shortFio || (profile.fio ? `ИП ${profile.fio}` : 'ИП ________________'));
+    const supplierFull = [
+      ipFullName,
+      profile.inn ? `ИНН ${escapeHtml(profile.inn)}` : '',
+      profile.ogrnip ? `ОГРНИП ${escapeHtml(profile.ogrnip)}` : '',
+      profile.address ? escapeHtml(profile.address) : ''
+    ].filter(Boolean).join(', ');
+
+    const rowsHtml = d.items.map(it => `
+      <tr>
+        <td class="center" style="width:34px;">${it.num}</td>
+        <td>${escapeHtml(it.name)}</td>
+        <td class="num" style="width:68px;">${it.qty}</td>
+        <td class="center" style="width:48px;">${escapeHtml(it.unit)}</td>
+        <td class="num" style="width:92px;">${formatMoney(it.price)}</td>
+        <td class="num" style="width:98px;">${formatMoney(it.sum)}</td>
+      </tr>
+    `).join('');
+
+    const stampHtml = (d.showStamp && profile.stampUrl)
+      ? `<img src="${profile.stampUrl}" class="inv-mark-stamp" alt="Печать" />` : '';
+    const signHtml = (d.showSign && profile.signUrl)
+      ? `<img src="${profile.signUrl}" class="inv-mark-sign" alt="Подпись" />` : '';
+
+    return `
+      <table class="bank-header-table">
+        <tr>
+          <td colspan="2" rowspan="2" style="width:55%;">
+            <div class="bank-cell-top">${escapeHtml(profile.bankName || '')}</div>
+            <div class="bank-sub">Банк получателя</div>
+          </td>
+          <td style="width:9%;">БИК</td>
+          <td style="width:36%;">${escapeHtml(profile.bik || '')}</td>
+        </tr>
+        <tr>
+          <td>Сч. №</td>
+          <td>${escapeHtml(profile.corrAccount || '')}</td>
+        </tr>
+        <tr>
+          <td style="width:27%;">ИНН ${escapeHtml(profile.inn || '')}</td>
+          <td style="width:28%;">КПП</td>
+          <td rowspan="2">Сч. №</td>
+          <td rowspan="2">${escapeHtml(profile.account || '')}</td>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <div class="bank-cell-top">${ipFullName}</div>
+            <div class="bank-sub">Получатель</div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="invoice-main-title">
+        Счет на оплату № ${escapeHtml(d.docNumber)} от ${formatDateRu(d.docDate)}
+      </div>
+
+      <table class="invoice-parties">
+        <tr>
+          <td class="party-label">Поставщик:</td>
+          <td class="party-val">${supplierFull}</td>
+        </tr>
+        <tr>
+          <td class="party-label">Покупатель:</td>
+          <td class="party-val">${escapeHtml(d.buyerInfo)}</td>
+        </tr>
+      </table>
+
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th style="width:34px;">№</th>
+            <th>Наименование товара</th>
+            <th style="width:68px;">Кол-во</th>
+            <th style="width:48px;">Ед.</th>
+            <th style="width:92px;">Цена</th>
+            <th style="width:98px;">Сумма</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <table class="invoice-totals-table">
+        <tr>
+          <td class="tot-label">Итого:</td>
+          <td class="tot-val">${formatMoney(d.total)}</td>
+        </tr>
+        <tr>
+          <td class="tot-label">В том числе НДС:</td>
+          <td class="tot-val">Без НДС</td>
+        </tr>
+        <tr>
+          <td class="tot-label">Всего к оплате:</td>
+          <td class="tot-val">${formatMoney(d.total)}</td>
+        </tr>
+      </table>
+
+      <div class="amount-words-block">
+        <div class="sum-line">Всего наименований ${d.items.length}, на сумму ${formatMoney(d.total)} руб.</div>
+        <div class="sum-words">${rubToWords(d.total)}</div>
+      </div>
+
+      <div class="invoice-sign-row">
+        <div class="invoice-sign-label">Руководитель</div>
+        <div class="invoice-sign-line"></div>
+        <div class="invoice-sign-fio">${ipShortSign}</div>
+        ${signHtml}
+        ${stampHtml}
+      </div>
+    `;
+  }
+
   function renderItemsTableHtml(d) {
     const rows = d.items.map(it => `
       <tr>
-        <td>${it.num}</td>
+        <td class="center">${it.num}</td>
         <td>${escapeHtml(it.name)}</td>
-        <td>${escapeHtml(it.unit)}</td>
+        <td class="center">${escapeHtml(it.unit)}</td>
         <td class="num">${it.qty}</td>
         <td class="num">${formatMoney(it.price)}</td>
         <td class="num">${formatMoney(it.sum)}</td>
@@ -901,35 +1324,25 @@
 
   function renderAll() {
     const d = getDocData();
+    const isInvoice = d.docType === 'invoice';
     const isPurchase = d.docType === 'purchase';
 
-    document.getElementById('salesMetaFields').classList.toggle('hidden', isPurchase);
+    document.getElementById('invoiceBuyerField').classList.toggle('hidden', !isInvoice);
+    document.getElementById('otherDocsMetaFields').classList.toggle('hidden', isInvoice || isPurchase);
     document.getElementById('purchaseMetaFields').classList.toggle('hidden', !isPurchase);
     document.getElementById('poaFields').classList.toggle('hidden', d.docType !== 'poa');
     document.getElementById('ttnFields').classList.toggle('hidden', d.docType !== 'ttn');
     document.getElementById('marksToggleRow').classList.toggle('hidden', isPurchase);
 
     const sellerLine = `ИП ${escapeHtml(profile.fio || '________________')}, ИНН ${escapeHtml(profile.inn || '__________')}, ОГРНИП ${escapeHtml(profile.ogrnip || '_______________')}, адрес: ${escapeHtml(profile.address || '________________')}`;
-    const bankLine = `Р/с ${escapeHtml(profile.account || '____________________')}, ${escapeHtml(profile.bank || '____________________')}`;
 
     let bodyHtml = '';
 
     if (d.docType === 'invoice') {
-      bodyHtml = `
-        <div class="doc-title">Счёт на оплату № ${escapeHtml(d.docNumber)} от ${escapeHtml(d.docDate)}</div>
-        <div class="doc-meta">
-          <p><strong>Поставщик:</strong> ${sellerLine}</p>
-          <p><strong>Банковские реквизиты:</strong> ${bankLine}</p>
-          <p><strong>Покупатель:</strong> ${escapeHtml(d.buyerInfo)}</p>
-          <p><strong>Основание:</strong> ${escapeHtml(d.docBasis)}</p>
-        </div>
-        ${renderItemsTableHtml(d)}
-        <p style="text-align:right; margin:6px 0; font-size:15px;"><strong>Всего к оплате:</strong> ${formatMoney(d.total)} руб.</p>
-        ${renderMarksHtml()}
-      `;
+      bodyHtml = renderInvoiceTemplateHtml(d);
     } else if (d.docType === 'upd') {
       bodyHtml = `
-        <div class="doc-title">Универсальный передаточный документ (УПД) № ${escapeHtml(d.docNumber)} от ${escapeHtml(d.docDate)}</div>
+        <div class="doc-title">Универсальный передаточный документ (УПД) № ${escapeHtml(d.docNumber)} от ${formatDateRu(d.docDate)}</div>
         <div class="doc-meta">
           <p><strong>Продавец:</strong> ${sellerLine}</p>
           <p><strong>Покупатель:</strong> ${escapeHtml(d.buyerInfo)}</p>
@@ -941,7 +1354,7 @@
       `;
     } else if (d.docType === 'poa') {
       bodyHtml = `
-        <div class="doc-title">Доверенность № ${escapeHtml(d.docNumber)} от ${escapeHtml(d.docDate)}</div>
+        <div class="doc-title">Доверенность № ${escapeHtml(d.docNumber)} от ${formatDateRu(d.docDate)}</div>
         <div class="doc-meta">
           <p><strong>Доверитель:</strong> ${sellerLine}</p>
           <p><strong>Контрагент:</strong> ${escapeHtml(d.buyerInfo)}</p>
@@ -955,7 +1368,7 @@
       `;
     } else if (d.docType === 'ttn') {
       bodyHtml = `
-        <div class="doc-title">Транспортная накладная / ТТН № ${escapeHtml(d.docNumber)} от ${escapeHtml(d.docDate)}</div>
+        <div class="doc-title">Транспортная накладная / ТТН № ${escapeHtml(d.docNumber)} от ${formatDateRu(d.docDate)}</div>
         <div class="doc-meta">
           <p><strong>Грузоотправитель:</strong> ${escapeHtml(d.ttnShipper || sellerLine)}</p>
           <p><strong>Грузополучатель:</strong> ${escapeHtml(d.buyerInfo)}</p>
@@ -969,7 +1382,7 @@
       `;
     } else if (d.docType === 'purchase') {
       bodyHtml = `
-        <div class="doc-title">Лист закупки (Покупка) № ${escapeHtml(d.docNumber)} от ${escapeHtml(d.docDate)}</div>
+        <div class="doc-title">Лист закупки (Покупка) № ${escapeHtml(d.docNumber)} от ${formatDateRu(d.docDate)}</div>
         <div class="doc-meta">
           <p><strong>Где купили (Поставщик):</strong> ${escapeHtml(d.purchaseSupplier)}</p>
           <p><strong>Привязка к счёту на оплату:</strong> ${escapeHtml(d.linkedInvoiceLabel)}</p>
@@ -983,24 +1396,22 @@
     requestAnimationFrame(scalePreviewToScreen);
   }
 
-  /* Автомасштабирование A4 под экран iPhone 16 Pro */
   function scalePreviewToScreen() {
     const viewport = document.getElementById('previewViewport');
     const scaler = document.getElementById('previewScaler');
-    const sheet = document.getElementById('docPreview');
-    if (!viewport || !scaler || !sheet) return;
+    if (!viewport || !scaler) return;
 
     const availableWidth = viewport.clientWidth - 20;
     const sheetWidth = 794;
+    const sheetHeight = 1123;
     const scale = Math.min(1, availableWidth / sheetWidth);
     scaler.style.transform = `scale(${scale})`;
-    scaler.style.height = `${sheet.offsetHeight * scale}px`;
+    scaler.style.height = `${sheetHeight * scale}px`;
   }
 
   window.addEventListener('resize', scalePreviewToScreen);
 
-  /* Прямое формирование и скачивание PDF файла на iPhone без window.print() */
-  async function downloadPdfFile() {
+  async function openPdfModalPreview() {
     const btn = document.getElementById('pdfDownloadBtn');
     const scaler = document.getElementById('previewScaler');
     const sheet = document.getElementById('docPreview');
@@ -1012,56 +1423,44 @@
 
     btn.disabled = true;
     const oldText = btn.textContent;
-    btn.textContent = 'Формирую PDF...';
+    btn.textContent = 'Готовлю PDF...';
 
     const prevTransform = scaler.style.transform;
     const prevHeight = scaler.style.height;
 
     try {
-      // Временно убираем scale, чтобы захватить лист A4 в полном разрешении
       scaler.style.transform = 'none';
-      scaler.style.height = 'auto';
+      scaler.style.width = '794px';
+      scaler.style.height = '1123px';
 
       const canvas = await window.html2canvas(sheet, {
         scale: 2,
         useCORS: true,
         backgroundColor: '#ffffff',
-        width: sheet.offsetWidth,
-        height: sheet.offsetHeight
+        width: 794,
+        height: 1123
       });
 
       const imgData = canvas.toDataURL('image/jpeg', 0.96);
       const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
       const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      const pdfHeight = pdf.internal.pageSize.getHeight();
 
       pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
 
       const d = getDocData();
       const safeType = d.docType || 'doc';
       const safeNum = d.docNumber.replace(/[^a-zA-Z0-9а-яА-Я_-]/g, '_');
-      const filename = `${safeType}_${safeNum}_${d.docDate}.pdf`;
+      preparedPdfFilename = `${safeType}_${safeNum}_${d.docDate}.pdf`;
+      preparedPdfBlob = pdf.output('blob');
 
-      const pdfBlob = pdf.output('blob');
-      const file = new File([pdfBlob], filename, { type: 'application/pdf' });
-
-      // На iPhone системное меню «Поделиться» позволяет сразу сохранить в «Файлы» или отправить в мессенджер
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: filename
-        });
-        setStatus('docStatus', 'PDF готов');
-      } else {
-        pdf.save(filename);
-        setStatus('docStatus', `Файл ${filename} сохранён`);
-      }
+      const modalBody = document.getElementById('pdfModalBody');
+      modalBody.innerHTML = `<img src="${imgData}" class="pdf-preview-img" alt="Готовый PDF-лист" />`;
+      document.getElementById('pdfPreviewModal').classList.remove('hidden');
     } catch (err) {
-      if (err && err.name !== 'AbortError') {
-        alert('Ошибка при создании PDF: ' + err.message);
-      }
+      alert('Ошибка при подготовке PDF: ' + err.message);
     } finally {
       scaler.style.transform = prevTransform;
       scaler.style.height = prevHeight;
@@ -1071,7 +1470,30 @@
     }
   }
 
-  /* --- История и связка Счёт <-> Покупки --- */
+  function closePdfModal() {
+    document.getElementById('pdfPreviewModal').classList.add('hidden');
+  }
+
+  async function shareGeneratedPdf() {
+    if (!preparedPdfBlob) return;
+    const file = new File([preparedPdfBlob], preparedPdfFilename, { type: 'application/pdf' });
+
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: preparedPdfFilename
+        });
+      } else {
+        downloadBlob(preparedPdfBlob, preparedPdfFilename);
+      }
+    } catch (err) {
+      if (err && err.name !== 'AbortError') {
+        downloadBlob(preparedPdfBlob, preparedPdfFilename);
+      }
+    }
+  }
+
   function saveToHistory() {
     const d = getDocData();
     const itemsSummary = d.items.map(i => `${i.name} (${i.qty} ${i.unit} × ${formatMoney(i.price)})`).join('; ');
@@ -1084,7 +1506,7 @@
       typeLabel: DOC_LABELS[d.docType] || d.docType,
       number: d.docNumber,
       buyer: d.docType === 'purchase' ? d.purchaseSupplier : d.buyerInfo,
-      basis: d.docBasis,
+      basis: d.docType === 'invoice' ? '' : d.docBasis,
       linkedInvoiceId: d.docType === 'purchase' ? d.linkedInvoiceId : '',
       linkedInvoiceLabel: d.docType === 'purchase' ? d.linkedInvoiceLabel : '',
       items: d.items,
@@ -1160,7 +1582,6 @@
       const isPurchase = r.type === 'purchase';
       let extraBlock = '';
 
-      // Если это Счёт — показываем все покупки, привязанные к этому счёту
       if (r.type === 'invoice') {
         const linkedPurchases = historyList.filter(p => p.type === 'purchase' && String(p.linkedInvoiceId) === String(r.id));
         if (linkedPurchases.length) {
@@ -1178,7 +1599,6 @@
         }
       }
 
-      // Если это Покупка — показываем, к какому счёту на оплату она привязана
       if (isPurchase) {
         extraBlock = `
           <div class="linked-box">
@@ -1282,7 +1702,6 @@
     downloadBlob(blob, `istoriya-ip-${today}.xls`);
   }
 
-  /* --- Инициализация --- */
   document.getElementById('docDate').value = new Date().toISOString().slice(0, 10);
 
   try {
@@ -1299,7 +1718,7 @@
   refreshInvoiceSelectors();
   renderItemsEditor();
 
-  ['docNumber', 'docDate', 'buyerInfo', 'docBasis', 'purchaseSupplier', 'poaPerson', 'poaPassport', 'poaValidUntil', 'ttnShipper', 'ttnDestination', 'ttnCarrier']
+  ['docNumber', 'docDate', 'docBasis', 'purchaseSupplier', 'poaPerson', 'poaPassport', 'poaValidUntil', 'ttnShipper', 'ttnDestination', 'ttnCarrier']
     .forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', renderAll);
@@ -1308,3 +1727,4 @@
   renderAll();
 </script>
 </body>
+</html>
