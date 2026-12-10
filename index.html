@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>Документы ИП: Счёт, УПД, Доверенность, ТТН</title>
+  <title>Документы ИП: Счёт, УПД, Доверенность, ТТН, Покупка</title>
+  <!-- Библиотеки html2canvas + jsPDF для прямого скачивания PDF файла на iPhone без системного window.print() -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg: #f2f4f8;
@@ -12,7 +15,6 @@
       --text: #111827;
       --muted: #5a6475;
       --primary: #0066ff;
-      --primary-dark: #004ec4;
       --secondary: #475569;
       --danger: #dc2626;
       --success: #16a34a;
@@ -38,7 +40,6 @@
       padding: env(safe-area-inset-top, 10px) 10px calc(24px + env(safe-area-inset-bottom, 10px));
     }
 
-    /* Навигация под iPhone 16 Pro (ширина ~393px) */
     .top-bar {
       position: sticky;
       top: 0;
@@ -46,7 +47,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       padding: 8px;
@@ -113,7 +114,6 @@
       min-height: 36px;
     }
 
-    /* 16px на input/select/textarea предотвращает автозум Safari на iPhone */
     input, textarea, select {
       width: 100%;
       padding: 10px 12px;
@@ -143,7 +143,6 @@
       padding: 8px;
     }
 
-    /* Карточки товарных позиций */
     .items-list {
       display: flex;
       flex-direction: column;
@@ -192,6 +191,7 @@
       touch-action: manipulation;
     }
     button.btn:active { opacity: 0.85; }
+    button.btn:disabled { opacity: 0.55; cursor: wait; }
     button.btn.sec { background: var(--secondary); }
     button.btn.ok { background: var(--success); }
     button.btn.danger { background: var(--danger); }
@@ -210,15 +210,7 @@
       min-height: 18px;
     }
 
-    /* Адаптивный контейнер предпросмотра для iPhone 16 Pro */
-    .preview-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    /* Предпросмотр листа A4 под экран iPhone 16 Pro */
     .preview-viewport {
       width: 100%;
       background: #cbd5e1;
@@ -228,10 +220,9 @@
     }
     .preview-scaler {
       transform-origin: top left;
-      width: 794px; /* Стандартная ширина A4 (210mm при 96dpi) */
+      width: 794px;
     }
 
-    /* Лист документа A4 с реальными размерами печати (40мм) и подписи (30x18мм) */
     .doc-sheet {
       width: 794px;
       min-height: 520px;
@@ -276,7 +267,7 @@
     table.doc-table th { background: #f3f4f6; }
     table.doc-table td.num, table.doc-table th.num { text-align: right; white-space: nowrap; }
 
-    /* Блок подписей и печати поверх всех надписей */
+    /* Печать и подпись в натуральных размерах поверх надписей */
     .sign-area {
       display: flex;
       justify-content: space-between;
@@ -310,7 +301,6 @@
       position: relative;
       z-index: 2;
     }
-    /* Настоящий размер подписи (~32мм x 18мм -> ~120px x 68px) поверх текста (z-index: 20) */
     .mark-sign {
       position: absolute;
       left: 28px;
@@ -322,7 +312,6 @@
       pointer-events: none;
       mix-blend-mode: multiply;
     }
-    /* Настоящий размер круглой печати ИП (диаметр 38-40мм -> 148px x 148px) поверх всех надписей (z-index: 25) */
     .mark-stamp {
       position: absolute;
       left: 78px;
@@ -336,32 +325,7 @@
       mix-blend-mode: multiply;
     }
 
-    /* Полноэкранная модалка предпросмотра для iPhone (обход блокировки QuickLook) */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(15, 23, 42, 0.92);
-      display: flex;
-      flex-direction: column;
-    }
-    .modal-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
-      background: #1e293b;
-      color: #fff;
-    }
-    .modal-body {
-      flex: 1;
-      overflow: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 12px;
-    }
-
-    /* История и закупки по счёту */
+    /* Карточки истории */
     .history-card {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -385,69 +349,38 @@
       background: #e0f2fe;
       color: #0369a1;
     }
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+    .badge.purchase {
+      background: #fef3c7;
+      color: #92400e;
     }
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-    .stat-box small { display: block; font-size: 11px; color: var(--muted); }
-    .stat-box strong { font-size: 14px; }
-
-    .purchase-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #cbd5e1;
-      background: #f8fafc;
+    .linked-box {
+      margin-top: 8px;
+      padding: 8px 10px;
       border-radius: 8px;
-      padding: 10px;
-    }
-    .purchase-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 6px 0;
-      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       font-size: 13px;
     }
-    .purchase-item:last-child { border-bottom: none; }
+    .linked-item {
+      padding: 4px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .linked-item:last-child { border-bottom: none; }
 
     .hidden { display: none !important; }
-
-    @media print {
-      @page { size: A4 portrait; margin: 12mm; }
-      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      .no-print, .top-bar, .panel, .preview-header, .modal-overlay { display: none !important; }
-      .app { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      .preview-viewport { background: #fff !important; padding: 0 !important; overflow: visible !important; }
-      .preview-scaler { transform: none !important; width: 100% !important; height: auto !important; }
-      .doc-sheet {
-        width: 100% !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-      }
-    }
   </style>
 </head>
 <body>
 <div class="app">
-  <div class="top-bar no-print">
+  <div class="top-bar">
     <button type="button" class="tab-btn active" data-tab="docTab" onclick="switchTab('docTab', this)">Документ</button>
     <button type="button" class="tab-btn" data-tab="profileTab" onclick="switchTab('profileTab', this)">Профиль ИП</button>
-    <button type="button" class="tab-btn" data-tab="historyTab" onclick="switchTab('historyTab', this)">История / Закупки</button>
+    <button type="button" class="tab-btn" data-tab="historyTab" onclick="switchTab('historyTab', this)">История</button>
   </div>
 
   <!-- ВКЛАДКА 1: ГЕНЕРАТОР ДОКУМЕНТОВ -->
   <section id="docTab" class="tab-section">
-    <div class="panel no-print">
+    <div class="panel">
       <h3>1. Параметры документа</h3>
       <div class="grid grid-3">
         <label>
@@ -457,6 +390,7 @@
             <option value="upd">УПД</option>
             <option value="poa">Доверенность на ТМЦ</option>
             <option value="ttn">ТТН (накладная)</option>
+            <option value="purchase">Покупка (закупка под счёт)</option>
           </select>
         </label>
         <label>
@@ -469,7 +403,8 @@
         </label>
       </div>
 
-      <div class="grid grid-2" style="margin-top:10px;">
+      <!-- Стандартные поля для Счёта, УПД, Доверенности, ТТН -->
+      <div id="salesMetaFields" class="grid grid-2" style="margin-top:10px;">
         <label>
           Покупатель / Контрагент (название, ИНН, адрес)
           <input id="buyerInfo" placeholder="ООО «Альфа», ИНН 7701234567..." />
@@ -477,6 +412,20 @@
         <label>
           Основание / Договор
           <input id="docBasis" placeholder="Договор № 5 от 01.10.2026" />
+        </label>
+      </div>
+
+      <!-- Поля для типа «Покупка» -->
+      <div id="purchaseMetaFields" class="grid grid-2 hidden" style="margin-top:10px;">
+        <label>
+          Где купили (Поставщик / магазин)
+          <input id="purchaseSupplier" placeholder="ООО «ОптСнаб» / Ситилинк" />
+        </label>
+        <label>
+          К какому счёту на оплату привязать
+          <select id="linkedInvoiceSelect" onchange="renderAll()">
+            <option value="">— Без привязки к счёту —</option>
+          </select>
         </label>
       </div>
 
@@ -512,29 +461,13 @@
         </label>
       </div>
 
-      <h3 style="margin-top:16px;">2. Товары / услуги</h3>
+      <h3 style="margin-top:16px;">2. Товары / позиции</h3>
       <div id="itemsContainer" class="items-list"></div>
       <div class="actions">
         <button type="button" class="btn outline" onclick="addItem()">+ Добавить товар / позицию</button>
       </div>
 
-      <div class="grid grid-2" style="margin-top:12px;">
-        <label>
-          Ставка НДС
-          <select id="vatMode" onchange="renderAll()">
-            <option value="без НДС">Без НДС</option>
-            <option value="5%">5%</option>
-            <option value="7%">7%</option>
-            <option value="20%">20%</option>
-          </select>
-        </label>
-        <label>
-          Комментарий / условия оплаты
-          <input id="extraNote" placeholder="Оплата в течение 5 банковских дней" />
-        </label>
-      </div>
-
-      <div class="actions">
+      <div id="marksToggleRow" class="actions">
         <label class="inline">
           <input type="checkbox" id="showStamp" checked onchange="renderAll()" />
           Печать (38–40 мм)
@@ -547,18 +480,14 @@
 
       <div class="actions">
         <button type="button" class="btn ok" onclick="saveToHistory()">Сохранить в историю</button>
-        <button type="button" class="btn sec" onclick="openFullPreview()">Открыть во весь экран</button>
-        <button type="button" class="btn" onclick="printOrPdf()">Печать / Сохранить PDF</button>
+        <button type="button" class="btn" id="pdfDownloadBtn" onclick="downloadPdfFile()">Сохранить PDF на телефон</button>
         <span id="docStatus" class="status-note"></span>
       </div>
     </div>
 
-    <!-- Встроенный адаптированный под экран iPhone 16 Pro предпросмотр -->
+    <!-- Адаптированный под экран iPhone 16 Pro предпросмотр -->
     <div class="panel">
-      <div class="preview-header no-print">
-        <h3 style="margin:0;">Предпросмотр листа A4</h3>
-        <button type="button" class="btn sm outline" onclick="openFullPreview()">Увеличить / на весь экран</button>
-      </div>
+      <h3 style="margin-bottom:8px;">Предпросмотр листа A4</h3>
       <div class="preview-viewport" id="previewViewport">
         <div class="preview-scaler" id="previewScaler">
           <div id="docPreview" class="doc-sheet"></div>
@@ -602,7 +531,7 @@
     </div>
   </section>
 
-  <!-- ВКЛАДКА 3: ИСТОРИЯ, ФИЛЬТРЫ, ЗАКУПКИ И EXCEL -->
+  <!-- ВКЛАДКА 3: ИСТОРИЯ И ФИЛЬТРЫ -->
   <section id="historyTab" class="tab-section hidden">
     <div class="panel">
       <h3>Фильтры истории</h3>
@@ -615,6 +544,7 @@
             <option value="upd">УПД</option>
             <option value="poa">Доверенность</option>
             <option value="ttn">ТТН</option>
+            <option value="purchase">Покупка</option>
           </select>
         </label>
         <label>
@@ -628,15 +558,13 @@
       </div>
       <div class="grid grid-2" style="margin-top:10px;">
         <label>
-          Поиск (контрагент, № счёта, товар, поставщик закупки)
+          Поиск (контрагент, поставщик, № счёта, товар)
           <input id="filterSearch" placeholder="Введите текст для поиска..." oninput="renderHistory()" />
         </label>
         <label>
-          Статус закупок по счёту
-          <select id="filterProcurement" onchange="renderHistory()">
-            <option value="all">Все продажи</option>
-            <option value="with">С привязанными закупками</option>
-            <option value="without">Без привязанных закупок</option>
+          Фильтр по счёту на оплату
+          <select id="filterInvoiceLink" onchange="renderHistory()">
+            <option value="all">Все записи</option>
           </select>
         </label>
       </div>
@@ -647,32 +575,20 @@
       </div>
     </div>
 
-    <div class="summary-strip" id="historyStats"></div>
     <div id="historyListContainer"></div>
   </section>
 </div>
 
-<!-- Полноэкранный предпросмотр для iPhone -->
-<div id="fullPreviewModal" class="modal-overlay hidden no-print">
-  <div class="modal-bar">
-    <strong style="font-size:14px;">Предпросмотр документа</strong>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="btn sm ok" onclick="closeFullPreview(); printOrPdf();">PDF / Печать</button>
-      <button type="button" class="btn sm danger" onclick="closeFullPreview()">Закрыть</button>
-    </div>
-  </div>
-  <div class="modal-body" id="fullPreviewBody"></div>
-</div>
-
 <script>
-  const PROFILE_KEY = 'ip_doc_studio_profile_v2';
-  const HISTORY_KEY = 'ip_doc_studio_history_v2';
+  const PROFILE_KEY = 'ip_doc_studio_profile_v3';
+  const HISTORY_KEY = 'ip_doc_studio_history_v3';
 
   const DOC_LABELS = {
     invoice: 'Счёт на оплату',
     upd: 'УПД',
     poa: 'Доверенность',
-    ttn: 'ТТН'
+    ttn: 'ТТН',
+    purchase: 'Покупка'
   };
 
   let profile = {
@@ -685,7 +601,6 @@
   ];
 
   let historyList = [];
-  let expandedHistoryIds = new Set();
 
   function escapeHtml(str) {
     return String(str || '')
@@ -705,8 +620,14 @@
     document.getElementById(tabId).classList.remove('hidden');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
-    if (tabId === 'docTab') scalePreviewToScreen();
-    if (tabId === 'historyTab') renderHistory();
+    if (tabId === 'docTab') {
+      refreshInvoiceSelectors();
+      scalePreviewToScreen();
+    }
+    if (tabId === 'historyTab') {
+      refreshInvoiceSelectors();
+      renderHistory();
+    }
   }
 
   function setStatus(elId, text) {
@@ -714,10 +635,35 @@
     if (!el) return;
     el.textContent = text;
     clearTimeout(el._t);
-    el._t = setTimeout(() => { el.textContent = ''; }, 3200);
+    el._t = setTimeout(() => { el.textContent = ''; }, 3500);
   }
 
-  /* --- Управление позициями товаров --- */
+  /* --- Списки счетов для привязки покупки и фильтра --- */
+  function refreshInvoiceSelectors() {
+    const invoices = historyList.filter(x => x.type === 'invoice');
+
+    const linkSelect = document.getElementById('linkedInvoiceSelect');
+    if (linkSelect) {
+      const currentVal = linkSelect.value;
+      linkSelect.innerHTML = `<option value="">— Без привязки к счёту —</option>` +
+        invoices.map(inv => `<option value="${inv.id}">Счёт № ${escapeHtml(inv.number)} от ${escapeHtml(inv.date)} (${escapeHtml(inv.buyer)} — ${formatMoney(inv.amount)} ₽)</option>`).join('');
+      if (invoices.some(i => String(i.id) === String(currentVal))) {
+        linkSelect.value = currentVal;
+      }
+    }
+
+    const filterInvSelect = document.getElementById('filterInvoiceLink');
+    if (filterInvSelect) {
+      const curFilter = filterInvSelect.value;
+      filterInvSelect.innerHTML = `<option value="all">Все записи</option>` +
+        invoices.map(inv => `<option value="${inv.id}">Счёт № ${escapeHtml(inv.number)} от ${escapeHtml(inv.date)} (${escapeHtml(inv.buyer)})</option>`).join('');
+      if (curFilter === 'all' || invoices.some(i => String(i.id) === String(curFilter))) {
+        filterInvSelect.value = curFilter;
+      }
+    }
+  }
+
+  /* --- Позиции товаров --- */
   function renderItemsEditor() {
     const container = document.getElementById('itemsContainer');
     container.innerHTML = items.map((it, idx) => `
@@ -853,15 +799,17 @@
     const docDate = document.getElementById('docDate').value || new Date().toISOString().slice(0, 10);
     const buyerInfo = document.getElementById('buyerInfo').value.trim() || 'Не указан';
     const docBasis = document.getElementById('docBasis').value.trim() || 'Без договора';
-    const vatMode = document.getElementById('vatMode').value;
-    const extraNote = document.getElementById('extraNote').value.trim();
 
-    let subtotal = 0;
+    const purchaseSupplier = document.getElementById('purchaseSupplier').value.trim() || 'Не указан';
+    const linkedInvoiceId = document.getElementById('linkedInvoiceSelect').value || '';
+    const linkedInvoice = historyList.find(x => String(x.id) === String(linkedInvoiceId));
+
+    let total = 0;
     const normalizedItems = items.map((it, idx) => {
       const q = Number(it.qty) || 0;
       const p = Number(it.price) || 0;
       const sum = q * p;
-      subtotal += sum;
+      total += sum;
       return {
         num: idx + 1,
         name: it.name.trim() || `Позиция ${idx + 1}`,
@@ -872,25 +820,19 @@
       };
     });
 
-    let vatRate = 0;
-    if (vatMode === '5%') vatRate = 0.05;
-    if (vatMode === '7%') vatRate = 0.07;
-    if (vatMode === '20%') vatRate = 0.20;
-    const vatAmount = subtotal * vatRate;
-    const total = subtotal + vatAmount;
-
     return {
       docType,
       docNumber,
       docDate,
       buyerInfo,
       docBasis,
+      purchaseSupplier,
+      linkedInvoiceId,
+      linkedInvoiceLabel: linkedInvoice
+        ? `Счёт № ${linkedInvoice.number} от ${linkedInvoice.date} (${linkedInvoice.buyer})`
+        : 'Без привязки к счёту',
       items: normalizedItems,
-      subtotal,
-      vatMode,
-      vatAmount,
       total,
-      extraNote,
       poaPerson: document.getElementById('poaPerson').value.trim(),
       poaPassport: document.getElementById('poaPassport').value.trim(),
       poaValidUntil: document.getElementById('poaValidUntil').value,
@@ -928,55 +870,17 @@
     `;
   }
 
-  function renderItemsTableHtml(d, withVatCols = false) {
-    const rows = d.items.map(it => {
-      if (withVatCols) {
-        const rate = d.vatMode === '5%' ? 0.05 : d.vatMode === '7%' ? 0.07 : d.vatMode === '20%' ? 0.20 : 0;
-        const rowVat = it.sum * rate;
-        return `
-          <tr>
-            <td>${it.num}</td>
-            <td>${escapeHtml(it.name)}</td>
-            <td>${escapeHtml(it.unit)}</td>
-            <td class="num">${it.qty}</td>
-            <td class="num">${formatMoney(it.price)}</td>
-            <td class="num">${formatMoney(it.sum)}</td>
-            <td class="num">${escapeHtml(d.vatMode)} (${formatMoney(rowVat)})</td>
-            <td class="num">${formatMoney(it.sum + rowVat)}</td>
-          </tr>
-        `;
-      }
-      return `
-        <tr>
-          <td>${it.num}</td>
-          <td>${escapeHtml(it.name)}</td>
-          <td>${escapeHtml(it.unit)}</td>
-          <td class="num">${it.qty}</td>
-          <td class="num">${formatMoney(it.price)}</td>
-          <td class="num">${formatMoney(it.sum)}</td>
-        </tr>
-      `;
-    }).join('');
-
-    if (withVatCols) {
-      return `
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>№</th>
-              <th>Наименование товара / услуги</th>
-              <th>Ед.</th>
-              <th class="num">Кол-во</th>
-              <th class="num">Цена, руб.</th>
-              <th class="num">Без НДС</th>
-              <th class="num">НДС</th>
-              <th class="num">Всего, руб.</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
-    }
+  function renderItemsTableHtml(d) {
+    const rows = d.items.map(it => `
+      <tr>
+        <td>${it.num}</td>
+        <td>${escapeHtml(it.name)}</td>
+        <td>${escapeHtml(it.unit)}</td>
+        <td class="num">${it.qty}</td>
+        <td class="num">${formatMoney(it.price)}</td>
+        <td class="num">${formatMoney(it.sum)}</td>
+      </tr>
+    `).join('');
 
     return `
       <table class="doc-table">
@@ -997,8 +901,13 @@
 
   function renderAll() {
     const d = getDocData();
+    const isPurchase = d.docType === 'purchase';
+
+    document.getElementById('salesMetaFields').classList.toggle('hidden', isPurchase);
+    document.getElementById('purchaseMetaFields').classList.toggle('hidden', !isPurchase);
     document.getElementById('poaFields').classList.toggle('hidden', d.docType !== 'poa');
     document.getElementById('ttnFields').classList.toggle('hidden', d.docType !== 'ttn');
+    document.getElementById('marksToggleRow').classList.toggle('hidden', isPurchase);
 
     const sellerLine = `ИП ${escapeHtml(profile.fio || '________________')}, ИНН ${escapeHtml(profile.inn || '__________')}, ОГРНИП ${escapeHtml(profile.ogrnip || '_______________')}, адрес: ${escapeHtml(profile.address || '________________')}`;
     const bankLine = `Р/с ${escapeHtml(profile.account || '____________________')}, ${escapeHtml(profile.bank || '____________________')}`;
@@ -1014,11 +923,8 @@
           <p><strong>Покупатель:</strong> ${escapeHtml(d.buyerInfo)}</p>
           <p><strong>Основание:</strong> ${escapeHtml(d.docBasis)}</p>
         </div>
-        ${renderItemsTableHtml(d, false)}
-        <p style="text-align:right; margin:4px 0;"><strong>Итого без НДС:</strong> ${formatMoney(d.subtotal)} руб.</p>
-        <p style="text-align:right; margin:4px 0;"><strong>НДС (${escapeHtml(d.vatMode)}):</strong> ${formatMoney(d.vatAmount)} руб.</p>
-        <p style="text-align:right; margin:4px 0; font-size:15px;"><strong>Всего к оплате:</strong> ${formatMoney(d.total)} руб.</p>
-        ${d.extraNote ? `<p><strong>Примечание:</strong> ${escapeHtml(d.extraNote)}</p>` : ''}
+        ${renderItemsTableHtml(d)}
+        <p style="text-align:right; margin:6px 0; font-size:15px;"><strong>Всего к оплате:</strong> ${formatMoney(d.total)} руб.</p>
         ${renderMarksHtml()}
       `;
     } else if (d.docType === 'upd') {
@@ -1029,9 +935,8 @@
           <p><strong>Покупатель:</strong> ${escapeHtml(d.buyerInfo)}</p>
           <p><strong>Основание передачи:</strong> ${escapeHtml(d.docBasis)}</p>
         </div>
-        ${renderItemsTableHtml(d, true)}
-        <p style="text-align:right; font-size:15px;"><strong>Всего к оплате с учётом НДС:</strong> ${formatMoney(d.total)} руб.</p>
-        ${d.extraNote ? `<p><strong>Дополнительные сведения:</strong> ${escapeHtml(d.extraNote)}</p>` : ''}
+        ${renderItemsTableHtml(d)}
+        <p style="text-align:right; margin:6px 0; font-size:15px;"><strong>Всего к оплате:</strong> ${formatMoney(d.total)} руб.</p>
         ${renderMarksHtml()}
       `;
     } else if (d.docType === 'poa') {
@@ -1044,9 +949,8 @@
           <p><strong>Действительна по:</strong> ${escapeHtml(d.poaValidUntil || '__________________')}</p>
         </div>
         <p>Настоящей доверенностью уполномочивается <strong>${escapeHtml(d.poaPerson || '__________________')}</strong> (паспорт: ${escapeHtml(d.poaPassport || '__________________')}) получить следующие товарно-материальные ценности:</p>
-        ${renderItemsTableHtml(d, false)}
-        <p style="text-align:right; font-size:15px;"><strong>Всего на сумму:</strong> ${formatMoney(d.total)} руб.</p>
-        ${d.extraNote ? `<p><strong>Примечание:</strong> ${escapeHtml(d.extraNote)}</p>` : ''}
+        ${renderItemsTableHtml(d)}
+        <p style="text-align:right; margin:6px 0; font-size:15px;"><strong>Всего на сумму:</strong> ${formatMoney(d.total)} руб.</p>
         ${renderMarksHtml()}
       `;
     } else if (d.docType === 'ttn') {
@@ -1059,10 +963,19 @@
           <p><strong>Перевозчик / ТС:</strong> ${escapeHtml(d.ttnCarrier || '__________________')}</p>
           <p><strong>Основание:</strong> ${escapeHtml(d.docBasis)}</p>
         </div>
-        ${renderItemsTableHtml(d, false)}
-        <p style="text-align:right; font-size:15px;"><strong>Всего груза на сумму:</strong> ${formatMoney(d.total)} руб.</p>
-        ${d.extraNote ? `<p><strong>Условия перевозки:</strong> ${escapeHtml(d.extraNote)}</p>` : ''}
+        ${renderItemsTableHtml(d)}
+        <p style="text-align:right; margin:6px 0; font-size:15px;"><strong>Всего груза на сумму:</strong> ${formatMoney(d.total)} руб.</p>
         ${renderMarksHtml()}
+      `;
+    } else if (d.docType === 'purchase') {
+      bodyHtml = `
+        <div class="doc-title">Лист закупки (Покупка) № ${escapeHtml(d.docNumber)} от ${escapeHtml(d.docDate)}</div>
+        <div class="doc-meta">
+          <p><strong>Где купили (Поставщик):</strong> ${escapeHtml(d.purchaseSupplier)}</p>
+          <p><strong>Привязка к счёту на оплату:</strong> ${escapeHtml(d.linkedInvoiceLabel)}</p>
+        </div>
+        ${renderItemsTableHtml(d)}
+        <p style="text-align:right; margin:6px 0; font-size:15px;"><strong>Итого закуплено на сумму:</strong> ${formatMoney(d.total)} руб.</p>
       `;
     }
 
@@ -1070,7 +983,7 @@
     requestAnimationFrame(scalePreviewToScreen);
   }
 
-  /* Автомасштабирование A4 под ширину экрана iPhone 16 Pro */
+  /* Автомасштабирование A4 под экран iPhone 16 Pro */
   function scalePreviewToScreen() {
     const viewport = document.getElementById('previewViewport');
     const scaler = document.getElementById('previewScaler');
@@ -1086,115 +999,116 @@
 
   window.addEventListener('resize', scalePreviewToScreen);
 
-  function openFullPreview() {
-    const modal = document.getElementById('fullPreviewModal');
-    const body = document.getElementById('fullPreviewBody');
-    const sheetHtml = document.getElementById('docPreview').outerHTML;
-    body.innerHTML = `<div style="transform-origin:top left;" id="modalScaler">${sheetHtml}</div>`;
-    modal.classList.remove('hidden');
-
-    const w = window.innerWidth - 24;
-    const scale = Math.min(1, w / 794);
-    const ms = document.getElementById('modalScaler');
-    ms.style.transform = `scale(${scale})`;
-    ms.style.width = '794px';
-  }
-
-  function closeFullPreview() {
-    document.getElementById('fullPreviewModal').classList.add('hidden');
-  }
-
-  function printOrPdf() {
+  /* Прямое формирование и скачивание PDF файла на iPhone без window.print() */
+  async function downloadPdfFile() {
+    const btn = document.getElementById('pdfDownloadBtn');
     const scaler = document.getElementById('previewScaler');
+    const sheet = document.getElementById('docPreview');
+
+    if (typeof window.html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+      alert('Для генерации PDF нужен доступ к интернету для загрузки библиотеки PDF.');
+      return;
+    }
+
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.textContent = 'Формирую PDF...';
+
     const prevTransform = scaler.style.transform;
     const prevHeight = scaler.style.height;
-    scaler.style.transform = 'none';
-    scaler.style.height = 'auto';
-    window.print();
-    setTimeout(() => {
+
+    try {
+      // Временно убираем scale, чтобы захватить лист A4 в полном разрешении
+      scaler.style.transform = 'none';
+      scaler.style.height = 'auto';
+
+      const canvas = await window.html2canvas(sheet, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        width: sheet.offsetWidth,
+        height: sheet.offsetHeight
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.96);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+
+      const d = getDocData();
+      const safeType = d.docType || 'doc';
+      const safeNum = d.docNumber.replace(/[^a-zA-Z0-9а-яА-Я_-]/g, '_');
+      const filename = `${safeType}_${safeNum}_${d.docDate}.pdf`;
+
+      const pdfBlob = pdf.output('blob');
+      const file = new File([pdfBlob], filename, { type: 'application/pdf' });
+
+      // На iPhone системное меню «Поделиться» позволяет сразу сохранить в «Файлы» или отправить в мессенджер
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: filename
+        });
+        setStatus('docStatus', 'PDF готов');
+      } else {
+        pdf.save(filename);
+        setStatus('docStatus', `Файл ${filename} сохранён`);
+      }
+    } catch (err) {
+      if (err && err.name !== 'AbortError') {
+        alert('Ошибка при создании PDF: ' + err.message);
+      }
+    } finally {
       scaler.style.transform = prevTransform;
       scaler.style.height = prevHeight;
       scalePreviewToScreen();
-    }, 300);
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
   }
 
-  /* --- История продаж и привязка закупок по счёту --- */
+  /* --- История и связка Счёт <-> Покупки --- */
   function saveToHistory() {
     const d = getDocData();
     const itemsSummary = d.items.map(i => `${i.name} (${i.qty} ${i.unit} × ${formatMoney(i.price)})`).join('; ');
     const recordId = Date.now();
+
     historyList.unshift({
       id: recordId,
       date: d.docDate,
       type: d.docType,
       typeLabel: DOC_LABELS[d.docType] || d.docType,
       number: d.docNumber,
-      buyer: d.buyerInfo,
+      buyer: d.docType === 'purchase' ? d.purchaseSupplier : d.buyerInfo,
       basis: d.docBasis,
+      linkedInvoiceId: d.docType === 'purchase' ? d.linkedInvoiceId : '',
+      linkedInvoiceLabel: d.docType === 'purchase' ? d.linkedInvoiceLabel : '',
       items: d.items,
       itemsSummary,
-      amount: Number(d.total.toFixed(2)),
-      purchases: [] // Закупки у поставщиков по этой продаже/счёту
-    });
-    expandedHistoryIds.add(recordId);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
-    setStatus('docStatus', 'Документ сохранён в историю');
-  }
-
-  function toggleHistoryDetails(id) {
-    if (expandedHistoryIds.has(id)) {
-      expandedHistoryIds.delete(id);
-    } else {
-      expandedHistoryIds.add(id);
-    }
-    renderHistory();
-  }
-
-  function addPurchaseToRecord(recordId) {
-    const supplier = document.getElementById(`pur-sup-${recordId}`).value.trim();
-    const invNum = document.getElementById(`pur-inv-${recordId}`).value.trim();
-    const goods = document.getElementById(`pur-goods-${recordId}`).value.trim();
-    const cost = Number(document.getElementById(`pur-cost-${recordId}`).value) || 0;
-
-    if (!supplier && !goods && !cost) {
-      alert('Укажите поставщика, товары или сумму закупки');
-      return;
-    }
-
-    const rec = historyList.find(x => x.id === recordId);
-    if (!rec) return;
-    if (!Array.isArray(rec.purchases)) rec.purchases = [];
-
-    rec.purchases.push({
-      id: Date.now() + Math.random(),
-      supplier: supplier || 'Поставщик не указан',
-      invNum: invNum || 'б/н',
-      goods: goods || 'Товар по закупке',
-      cost: Number(cost.toFixed(2))
+      amount: Number(d.total.toFixed(2))
     });
 
     localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
-    renderHistory();
-  }
-
-  function removePurchaseFromRecord(recordId, purchaseId) {
-    const rec = historyList.find(x => x.id === recordId);
-    if (!rec || !Array.isArray(rec.purchases)) return;
-    rec.purchases = rec.purchases.filter(p => p.id !== purchaseId);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
-    renderHistory();
+    refreshInvoiceSelectors();
+    setStatus('docStatus', 'Сохранено в историю');
   }
 
   function deleteHistoryItem(id) {
     historyList = historyList.filter(x => x.id !== id);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
+    refreshInvoiceSelectors();
     renderHistory();
   }
 
   function clearHistory() {
-    if (!confirm('Удалить всю историю документов и закупок?')) return;
+    if (!confirm('Удалить всю историю документов?')) return;
     historyList = [];
     localStorage.removeItem(HISTORY_KEY);
+    refreshInvoiceSelectors();
     renderHistory();
   }
 
@@ -1203,7 +1117,7 @@
     document.getElementById('filterDateFrom').value = '';
     document.getElementById('filterDateTo').value = '';
     document.getElementById('filterSearch').value = '';
-    document.getElementById('filterProcurement').value = 'all';
+    document.getElementById('filterInvoiceLink').value = 'all';
     renderHistory();
   }
 
@@ -1212,20 +1126,21 @@
     const fromF = document.getElementById('filterDateFrom').value;
     const toF = document.getElementById('filterDateTo').value;
     const searchF = document.getElementById('filterSearch').value.trim().toLowerCase();
-    const procF = document.getElementById('filterProcurement').value;
+    const invLinkF = document.getElementById('filterInvoiceLink').value;
 
     return historyList.filter(r => {
       if (typeF !== 'all' && r.type !== typeF) return false;
       if (fromF && r.date < fromF) return false;
       if (toF && r.date > toF) return false;
 
-      const hasPurchases = Array.isArray(r.purchases) && r.purchases.length > 0;
-      if (procF === 'with' && !hasPurchases) return false;
-      if (procF === 'without' && hasPurchases) return false;
+      if (invLinkF !== 'all') {
+        const isTargetInvoice = (r.type === 'invoice' && String(r.id) === String(invLinkF));
+        const isLinkedPurchase = (r.type === 'purchase' && String(r.linkedInvoiceId) === String(invLinkF));
+        if (!isTargetInvoice && !isLinkedPurchase) return false;
+      }
 
       if (searchF) {
-        const purText = (r.purchases || []).map(p => `${p.supplier} ${p.invNum} ${p.goods}`).join(' ');
-        const haystack = `${r.number} ${r.buyer} ${r.itemsSummary} ${r.basis} ${purText}`.toLowerCase();
+        const haystack = `${r.number} ${r.buyer} ${r.itemsSummary} ${r.basis} ${r.linkedInvoiceLabel || ''}`.toLowerCase();
         if (!haystack.includes(searchF)) return false;
       }
       return true;
@@ -1234,83 +1149,63 @@
 
   function renderHistory() {
     const filtered = getFilteredHistory();
-    let totalSales = 0;
-    let totalCost = 0;
-
-    filtered.forEach(r => {
-      totalSales += Number(r.amount) || 0;
-      (r.purchases || []).forEach(p => { totalCost += Number(p.cost) || 0; });
-    });
-    const totalMargin = totalSales - totalCost;
-
-    document.getElementById('historyStats').innerHTML = `
-      <div class="stat-box"><small>Продажи</small><strong>${formatMoney(totalSales)} ₽</strong></div>
-      <div class="stat-box"><small>Закупки</small><strong>${formatMoney(totalCost)} ₽</strong></div>
-      <div class="stat-box"><small>Разница / Маржа</small><strong style="color:${totalMargin >= 0 ? '#16a34a' : '#dc2626'}">${formatMoney(totalMargin)} ₽</strong></div>
-    `;
-
     const container = document.getElementById('historyListContainer');
+
     if (!filtered.length) {
       container.innerHTML = '<div class="panel">По выбранным фильтрам записей нет.</div>';
       return;
     }
 
     container.innerHTML = filtered.map(r => {
-      const purchases = Array.isArray(r.purchases) ? r.purchases : [];
-      const purSum = purchases.reduce((acc, p) => acc + (Number(p.cost) || 0), 0);
-      const profit = (Number(r.amount) || 0) - purSum;
-      const isOpen = expandedHistoryIds.has(r.id);
+      const isPurchase = r.type === 'purchase';
+      let extraBlock = '';
 
-      const purchasesHtml = purchases.length
-        ? purchases.map(p => `
-            <div class="purchase-item">
-              <div>
-                <strong>${escapeHtml(p.supplier)}</strong> (счёт поставщика: ${escapeHtml(p.invNum)})<br/>
-                <span style="color:#475569;">${escapeHtml(p.goods)}</span> — <strong>${formatMoney(p.cost)} ₽</strong>
-              </div>
-              <button type="button" class="btn danger sm" onclick="removePurchaseFromRecord(${r.id}, ${p.id})">×</button>
+      // Если это Счёт — показываем все покупки, привязанные к этому счёту
+      if (r.type === 'invoice') {
+        const linkedPurchases = historyList.filter(p => p.type === 'purchase' && String(p.linkedInvoiceId) === String(r.id));
+        if (linkedPurchases.length) {
+          extraBlock = `
+            <div class="linked-box">
+              <strong style="font-size:12px; color:#475569;">Закупки по этому счёту (${linkedPurchases.length}):</strong>
+              ${linkedPurchases.map(lp => `
+                <div class="linked-item">
+                  <strong>${escapeHtml(lp.buyer)}</strong> (док. № ${escapeHtml(lp.number)} от ${escapeHtml(lp.date)}):
+                  ${escapeHtml(lp.itemsSummary)} — <strong>${formatMoney(lp.amount)} ₽</strong>
+                </div>
+              `).join('')}
             </div>
-          `).join('')
-        : '<div style="font-size:12px; color:#64748b;">Закупки по этому счёту ещё не добавлены</div>';
+          `;
+        }
+      }
+
+      // Если это Покупка — показываем, к какому счёту на оплату она привязана
+      if (isPurchase) {
+        extraBlock = `
+          <div class="linked-box">
+            <span style="color:#475569;">Привязка:</span> <strong>${escapeHtml(r.linkedInvoiceLabel || 'Без привязки к счёту')}</strong>
+          </div>
+        `;
+      }
 
       return `
         <div class="history-card">
           <div class="history-card-top">
             <div>
-              <span class="badge">${escapeHtml(r.typeLabel)} № ${escapeHtml(r.number)}</span>
+              <span class="badge ${isPurchase ? 'purchase' : ''}">${escapeHtml(r.typeLabel)} № ${escapeHtml(r.number)}</span>
               <span style="font-size:12px; color:#64748b; margin-left:6px;">от ${escapeHtml(r.date)}</span>
-              <div style="font-weight:700; margin-top:4px;">${escapeHtml(r.buyer)}</div>
+              <div style="font-weight:700; margin-top:4px;">${isPurchase ? 'Где купили: ' : ''}${escapeHtml(r.buyer)}</div>
               <div style="font-size:13px; color:#475569;">${escapeHtml(r.itemsSummary)}</div>
             </div>
             <div style="text-align:right; white-space:nowrap;">
               <div style="font-weight:700; font-size:15px;">${formatMoney(r.amount)} ₽</div>
-              <div style="font-size:11px; color:#64748b;">Закупка: ${formatMoney(purSum)} ₽</div>
-              <div style="font-size:11px; font-weight:700; color:${profit >= 0 ? '#16a34a' : '#dc2626'};">Маржа: ${formatMoney(profit)} ₽</div>
             </div>
           </div>
+
+          ${extraBlock}
 
           <div class="actions" style="margin-top:8px;">
-            <button type="button" class="btn outline sm" onclick="toggleHistoryDetails(${r.id})">
-              ${isOpen ? 'Скрыть закупки' : `Закупки по счёту (${purchases.length})`}
-            </button>
             <button type="button" class="btn danger sm" onclick="deleteHistoryItem(${r.id})">Удалить</button>
           </div>
-
-          ${isOpen ? `
-            <div class="purchase-box">
-              <strong style="font-size:13px; display:block; margin-bottom:6px;">Где и по чём закупали под этот счёт:</strong>
-              ${purchasesHtml}
-              <div class="grid grid-2" style="margin-top:10px;">
-                <input id="pur-sup-${r.id}" placeholder="Поставщик (ООО «Опт»)" />
-                <input id="pur-inv-${r.id}" placeholder="Счёт поставщика (№ 45 от 10.12)" />
-                <input id="pur-goods-${r.id}" placeholder="Какие товары / кол-во закупили" />
-                <input type="number" step="any" id="pur-cost-${r.id}" placeholder="Сумма закупки, руб." />
-              </div>
-              <div class="actions" style="margin-top:8px;">
-                <button type="button" class="btn ok sm" onclick="addPurchaseToRecord(${r.id})">+ Привязать закупку к счёту</button>
-              </div>
-            </div>
-          ` : ''}
         </div>
       `;
     }).join('');
@@ -1335,12 +1230,15 @@
     }
 
     const rowsHtml = filtered.map(r => {
-      const purchases = Array.isArray(r.purchases) ? r.purchases : [];
-      const purSum = purchases.reduce((acc, p) => acc + (Number(p.cost) || 0), 0);
-      const profit = (Number(r.amount) || 0) - purSum;
-      const purDetails = purchases.length
-        ? purchases.map(p => `${p.supplier} (счёт ${p.invNum}): ${p.goods} — ${p.cost} руб.`).join(' | ')
-        : '—';
+      let relationInfo = '—';
+      if (r.type === 'purchase') {
+        relationInfo = r.linkedInvoiceLabel || 'Без привязки к счёту';
+      } else if (r.type === 'invoice') {
+        const linkedPurchases = historyList.filter(p => p.type === 'purchase' && String(p.linkedInvoiceId) === String(r.id));
+        if (linkedPurchases.length) {
+          relationInfo = linkedPurchases.map(lp => `${lp.buyer}: ${lp.itemsSummary} (${lp.amount} руб.)`).join(' | ');
+        }
+      }
 
       return `
         <tr>
@@ -1350,9 +1248,7 @@
           <td>${escapeHtml(r.buyer)}</td>
           <td>${escapeHtml(r.itemsSummary)}</td>
           <td>${String(r.amount).replace('.', ',')}</td>
-          <td>${escapeHtml(purDetails)}</td>
-          <td>${String(purSum.toFixed(2)).replace('.', ',')}</td>
-          <td>${String(profit.toFixed(2)).replace('.', ',')}</td>
+          <td>${escapeHtml(relationInfo)}</td>
         </tr>
       `;
     }).join('');
@@ -1369,12 +1265,10 @@
               <th>Дата</th>
               <th>Тип документа</th>
               <th>Номер</th>
-              <th>Покупатель / Контрагент</th>
-              <th>Проданные товары / услуги</th>
-              <th>Сумма продажи (руб.)</th>
-              <th>Закупки (Поставщик, счёт, товары, цена)</th>
-              <th>Итого закупка (руб.)</th>
-              <th>Разница / Маржа (руб.)</th>
+              <th>Контрагент / Где купили</th>
+              <th>Товары / позиции</th>
+              <th>Сумма (руб.)</th>
+              <th>Связь (счёт / закупки по счёту)</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -1385,7 +1279,7 @@
 
     const blob = new Blob(['\ufeff', excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
     const today = new Date().toISOString().slice(0, 10);
-    downloadBlob(blob, `prodazhi-i-zakupki-ip-${today}.xls`);
+    downloadBlob(blob, `istoriya-ip-${today}.xls`);
   }
 
   /* --- Инициализация --- */
@@ -1402,9 +1296,10 @@
   } catch (e) {}
 
   syncProfileToForm();
+  refreshInvoiceSelectors();
   renderItemsEditor();
 
-  ['docNumber', 'docDate', 'buyerInfo', 'docBasis', 'extraNote', 'poaPerson', 'poaPassport', 'poaValidUntil', 'ttnShipper', 'ttnDestination', 'ttnCarrier']
+  ['docNumber', 'docDate', 'buyerInfo', 'docBasis', 'purchaseSupplier', 'poaPerson', 'poaPassport', 'poaValidUntil', 'ttnShipper', 'ttnDestination', 'ttnCarrier']
     .forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', renderAll);
@@ -1413,30 +1308,3 @@
   renderAll();
 </script>
 </body>
-</html>
-Что исправлено и добавлено в новой версии
-Предпросмотр на iPhone 16 Pro (включая работу в «Файлах» / Safari):
-
-Лист A4 (794px) автоматически масштабируется под ширину экрана телефона (~393px), чтобы документ помещался целиком без обрезания справа.
-
-Добавлена кнопка «Открыть во весь экран» (модальное окно внутри самой страницы с жестом масштабирования двумя пальцами) и кнопка «Печать / Сохранить PDF», которая перед вызовом системной печати сбрасывает масштаб до 100% листа A4.
-
-Шрифт полей ввода сделан 16px, чтобы Safari на iPhone не приближал страницу при нажатии на инпуты; добавлены отступы под safe-area (Dynamic Island и нижнюю полосу).
-
-Добавление и удаление товаров/позиций:
-
-В разделе «2. Товары / услуги» можно добавлять любое количество строк кнопкой «+ Добавить товар / позицию» и удалять отдельные позиции с автоматическим пересчётом сумм и НДС во всех 4 шаблонах (Счёт, УПД, Доверенность, ТТН).
-
-Реальные размеры печати и подписи поверх всех надписей:
-
-Круглая печать задана в натуральном размере (148px × 148px, что соответствует диаметру 38–40 мм на листе A4), подпись — 125px × 68px (~33 × 18 мм).
-
-Оба элемента выведены слоями z-index: 20 и z-index: 25 с mix-blend-mode: multiply, поэтому накладываются строго поверх линий, текста и расшифровки подписи.
-
-История с фильтрами и привязкой закупок к каждому счёту:
-
-Вкладка «История / Закупки» фильтрует записи по типу документа, диапазону дат, статусу закупок (с привязанными закупками / без них) и строке поиска (ищет по номеру счёта, покупателю, проданным товарам, поставщикам и закупленным позициям).
-
-В карточке каждой продажи можно раскрыть блок «Закупки по счёту» и привязать сколько угодно закупок: Поставщик, номер/дата счёта поставщика, список закупленных товаров и сумма закупки.
-
-Сверху и в каждой карточке сразу считаются Продажи, Закупки и Разница / Маржа, а кнопка «Выгрузить в Excel (.xls)» сохраняет эту таблицу вместе с детализацией закупок и маржой по каждому счёту.
