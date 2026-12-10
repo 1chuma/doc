@@ -6,61 +6,46 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Документы ИП">
-<meta name="theme-color" content="#2563eb">
-<title>Документы для ИП — Счет, УПД, Накладная, Доверенность</title>
+<title>Документы ИП — Счет, УПД, ТОРГ-12, Доверенность</title>
 <style>
   :root {
     --primary: #2563eb;
     --primary-dark: #1d4ed8;
     --bg: #f1f5f9;
     --card: #ffffff;
+    --border: #cbd5e1;
     --text: #0f172a;
     --muted: #64748b;
-    --border: #cbd5e1;
   }
   * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
     margin: 0;
     padding: 0;
-    line-height: 1.4;
+    line-height: 1.45;
   }
-  .app-header {
-    background: var(--card);
+  .header {
+    background: #fff;
     border-bottom: 1px solid var(--border);
-    padding: 12px 20px;
+    padding: 12px 16px;
     position: sticky;
     top: 0;
     z-index: 100;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
   }
-  .header-left {
+  .header-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
     display: flex;
     align-items: center;
-    gap: 10px;
-  }
-  .app-title {
-    font-weight: 700;
-    font-size: 1.1rem;
-    color: var(--primary);
-  }
-  .offline-badge {
-    font-size: 0.75rem;
-    padding: 3px 8px;
-    border-radius: 12px;
-    background: #dcfce7;
-    color: #166534;
-    font-weight: 600;
-  }
-  .offline-badge.pending {
-    background: #fef3c7;
-    color: #92400e;
+    gap: 8px;
   }
   .tabs {
     display: flex;
@@ -68,15 +53,16 @@
     gap: 6px;
   }
   .tab-btn {
-    padding: 8px 14px;
+    padding: 7px 12px;
     border: 1px solid var(--border);
     background: #fff;
     border-radius: 6px;
     cursor: pointer;
-    font-weight: 500;
     font-size: 0.9rem;
+    font-weight: 500;
     transition: all 0.15s;
   }
+  .tab-btn:hover { background: #f8fafc; }
   .tab-btn.active {
     background: var(--primary);
     color: #fff;
@@ -84,8 +70,8 @@
   }
   .actions {
     display: flex;
-    gap: 8px;
     flex-wrap: wrap;
+    gap: 8px;
   }
   .btn {
     padding: 8px 14px;
@@ -94,58 +80,46 @@
     cursor: pointer;
     font-weight: 600;
     font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
-  .btn-print {
-    background: #16a34a;
-    color: #fff;
-  }
-  .btn-print:hover { background: #15803d; }
-  .btn-secondary {
-    background: #e2e8f0;
-    color: var(--text);
-  }
+  .btn-primary { background: #16a34a; color: #fff; }
+  .btn-primary:hover { background: #15803d; }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
   .btn-secondary:hover { background: #cbd5e1; }
-  .btn-danger {
-    background: #fee2e2;
-    color: #b91c1c;
-    padding: 4px 8px;
-    font-size: 0.8rem;
-  }
+  .btn-danger { background: #fee2e2; color: #b91c1c; padding: 4px 8px; font-size: 0.8rem; }
+  .btn-danger:hover { background: #fecaca; }
+
   .container {
     max-width: 1400px;
-    margin: 20px auto;
-    padding: 0 16px;
+    margin: 16px auto;
+    padding: 0 14px;
     display: grid;
-    grid-template-columns: 440px 1fr;
+    grid-template-columns: 420px 1fr;
     gap: 20px;
     align-items: start;
   }
   @media (max-width: 1024px) {
-    .container {
-      grid-template-columns: 1fr;
-    }
+    .container { grid-template-columns: 1fr; }
   }
+
   .panel {
     background: var(--card);
     border-radius: 10px;
-    padding: 18px;
+    padding: 16px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     border: 1px solid var(--border);
-  }
-  .panel h2 {
-    margin: 0 0 14px 0;
-    font-size: 1.05rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
   }
   .section-group {
     margin-bottom: 16px;
     padding-bottom: 12px;
     border-bottom: 1px dashed var(--border);
   }
+  .section-group:last-child { border-bottom: none; margin-bottom: 0; }
   .section-group h3 {
     margin: 0 0 10px 0;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     color: var(--primary);
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -153,31 +127,32 @@
   .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 10px;
+    gap: 8px;
+    margin-bottom: 8px;
   }
-  .form-group {
-    margin-bottom: 10px;
-  }
+  .form-group { margin-bottom: 8px; }
   label {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--muted);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
-  input, select, textarea {
+  input, select {
     width: 100%;
     padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 16px;
     font-family: inherit;
+    background: #fff;
   }
   input:focus, select:focus {
     outline: none;
     border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
   }
+
   .item-card {
     background: #f8fafc;
     border: 1px solid var(--border);
@@ -190,64 +165,63 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 6px;
-    font-weight: 600;
     font-size: 0.85rem;
+    font-weight: 600;
   }
   .item-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1.2fr;
+    grid-template-columns: 1fr 1fr 2fr;
     gap: 6px;
   }
+
   .preview-wrapper {
     background: #cbd5e1;
-    padding: 20px;
+    padding: 16px;
     border-radius: 10px;
     overflow-x: auto;
   }
-  .doc-sheet {
+  .document-page {
     background: #fff;
     color: #000;
     width: 210mm;
     min-height: 297mm;
     margin: 0 auto;
-    padding: 12mm 15mm;
+    padding: 14mm 15mm;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     font-family: "Times New Roman", Times, serif;
-    font-size: 10pt;
+    font-size: 10.5pt;
     line-height: 1.3;
   }
-  .doc-sheet table {
+
+  .doc-table {
     width: 100%;
     border-collapse: collapse;
     margin-bottom: 10px;
   }
-  .doc-sheet th, .doc-sheet td {
+  .doc-table th, .doc-table td {
     border: 1px solid #000;
     padding: 4px 6px;
     vertical-align: top;
-    font-size: 9pt;
+    font-size: 9.5pt;
   }
-  .doc-sheet th {
+  .doc-table th {
     background: #f3f4f6;
     font-weight: bold;
     text-align: center;
   }
-  .no-border td, .no-border th {
-    border: none !important;
-    padding: 2px 4px;
-  }
+  .no-border td { border: none !important; padding: 2px 4px; }
   .text-right { text-align: right; }
   .text-center { text-align: center; }
   .bold { font-weight: bold; }
   .doc-title {
-    font-size: 13pt;
+    font-size: 13.5pt;
     font-weight: bold;
     border-bottom: 2px solid #000;
     padding-bottom: 4px;
     margin: 12px 0;
   }
   .sign-block {
-    margin-top: 24px;
+    margin-top: 22px;
     display: flex;
     justify-content: space-between;
     gap: 20px;
@@ -260,55 +234,36 @@
     text-align: center;
     margin: 0 4px;
   }
-  .muted-note {
-    font-size: 8pt;
-    color: #444;
-    margin-top: 4px;
-  }
+  .muted-note { font-size: 8.5pt; color: #444; }
 
   @media print {
     body { background: #fff; }
-    .app-header, .editor-panel { display: none !important; }
+    .header, .editor-panel { display: none !important; }
     .container { display: block; margin: 0; padding: 0; max-width: 100%; }
     .preview-wrapper { background: #fff; padding: 0; }
-    .doc-sheet {
-      box-shadow: none;
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: auto;
-    }
-    @page {
-      size: A4;
-      margin: 10mm;
-    }
+    .document-page { box-shadow: none; padding: 0; width: 100%; min-height: auto; }
+    @page { size: A4; margin: 10mm; }
   }
 </style>
 </head>
 <body>
 
-<header class="app-header">
-  <div class="header-left">
-    <div class="app-title">📄 Документы ИП</div>
-    <span id="offlineStatus" class="offline-badge pending" title="Статус офлайн-режима">Подготовка офлайн...</span>
-  </div>
+<div class="header">
+  <div class="header-title">📄 Документы ИП</div>
   <div class="tabs">
-    <button class="tab-btn active" data-doc="invoice" onclick="switchDoc('invoice')">Счет на оплату</button>
+    <button class="tab-btn active" data-doc="invoice" onclick="switchDoc('invoice')">Счет</button>
     <button class="tab-btn" data-doc="upd" onclick="switchDoc('upd')">УПД</button>
-    <button class="tab-btn" data-doc="torg12" onclick="switchDoc('torg12')">Накладная (ТОРГ-12)</button>
-    <button class="tab-btn" data-doc="poa" onclick="switchDoc('poa')">Доверенность (М-2)</button>
+    <button class="tab-btn" data-doc="torg12" onclick="switchDoc('torg12')">ТОРГ-12</button>
+    <button class="tab-btn" data-doc="poa" onclick="switchDoc('poa')">Доверенность</button>
   </div>
   <div class="actions">
-    <button class="btn btn-secondary" onclick="saveProfile()" title="Сохранить реквизиты ИП в память телефона">💾 Сохранить ИП</button>
-    <button class="btn btn-print" onclick="window.print()">🖨️ Печать / PDF</button>
+    <button class="btn btn-secondary" onclick="saveProfile()">💾 Сохранить ИП</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨️ Печать / PDF</button>
   </div>
-</header>
+</div>
 
 <div class="container">
-  <!-- Левая колонка: Форма ввода -->
   <div class="panel editor-panel">
-    <h2>Заполнение реквизитов</h2>
-
     <div class="section-group">
       <h3>1. Параметры документа</h3>
       <div class="form-row">
@@ -325,9 +280,9 @@
         <div class="form-group">
           <label>Ставка НДС</label>
           <select id="vatRate" onchange="render()">
-            <option value="none" selected>Без НДС (УСН / Патент)</option>
-            <option value="5">НДС 5%</option>
-            <option value="7">НДС 7%</option>
+            <option value="none" selected>Без НДС (УСН/Патент)</option>
+            <option value="5">НДС 5% (УСН)</option>
+            <option value="7">НДС 7% (УСН)</option>
             <option value="10">НДС 10%</option>
             <option value="20">НДС 20%</option>
           </select>
@@ -335,8 +290,8 @@
         <div class="form-group" id="updStatusGroup" style="display:none;">
           <label>Статус УПД</label>
           <select id="updStatus" onchange="render()">
-            <option value="2" selected>2 — Передаточный документ (акт)</option>
-            <option value="1">1 — Счет-фактура и передаточный документ</option>
+            <option value="2" selected>2 — Передаточный акт (без СЧФ)</option>
+            <option value="1">1 — Счет-фактура + акт</option>
           </select>
         </div>
       </div>
@@ -350,82 +305,81 @@
       <h3>2. Поставщик (Ваш ИП)</h3>
       <div class="form-group">
         <label>Наименование ИП</label>
-        <input type="text" id="sellerName" value="ИП Иванов Иван Иванович" oninput="render()">
+        <input type="text" id="suppName" value="ИП Иванов Иван Иванович" oninput="render()">
       </div>
       <div class="form-row">
         <div class="form-group">
           <label>ИНН</label>
-          <input type="text" id="sellerInn" value="770012345678" oninput="render()">
+          <input type="text" id="suppInn" value="770012345678" oninput="render()">
         </div>
         <div class="form-group">
           <label>ОГРНИП</label>
-          <input type="text" id="sellerOgrnip" value="320774600012345" oninput="render()">
+          <input type="text" id="suppOgrn" value="320774600012345" oninput="render()">
         </div>
       </div>
       <div class="form-group">
-        <label>Юридический адрес</label>
-        <input type="text" id="sellerAddr" value="125009, г. Москва, ул. Тверская, д. 1, кв. 10" oninput="render()">
+        <label>Адрес регистрации</label>
+        <input type="text" id="suppAddr" value="125009, г. Москва, ул. Тверская, д. 1" oninput="render()">
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Расчетный счет (р/с)</label>
-          <input type="text" id="sellerRs" value="40802810000000012345" oninput="render()">
+          <label>Расчетный счет</label>
+          <input type="text" id="suppRs" value="40802810000000012345" oninput="render()">
         </div>
         <div class="form-group">
           <label>БИК банка</label>
-          <input type="text" id="sellerBik" value="044525974" oninput="render()">
+          <input type="text" id="suppBik" value="044525974" oninput="render()">
         </div>
       </div>
       <div class="form-group">
         <label>Наименование банка</label>
-        <input type="text" id="sellerBank" value="АО «Тинькофф Банк» г. Москва" oninput="render()">
+        <input type="text" id="suppBank" value="АО «ТБанк» г. Москва" oninput="render()">
       </div>
       <div class="form-group">
-        <label>Корр. счет (к/с)</label>
-        <input type="text" id="sellerKs" value="30101810145250000974" oninput="render()">
+        <label>Корр. счет (К/с)</label>
+        <input type="text" id="suppKs" value="30101810145250000974" oninput="render()">
       </div>
     </div>
 
     <div class="section-group">
-      <h3>3. Покупатель (Контрагент)</h3>
+      <h3>3. Покупатель / Заказчик</h3>
       <div class="form-group">
-        <label>Наименование покупателя</label>
-        <input type="text" id="buyerName" value="ООО «Вектор»" oninput="render()">
+        <label>Наименование организации или ИП</label>
+        <input type="text" id="buyName" value="ООО «Вектор»" oninput="render()">
       </div>
       <div class="form-row">
         <div class="form-group">
           <label>ИНН</label>
-          <input type="text" id="buyerInn" value="7701987654" oninput="render()">
+          <input type="text" id="buyInn" value="7701987654" oninput="render()">
         </div>
         <div class="form-group">
           <label>КПП (если ООО)</label>
-          <input type="text" id="buyerKpp" value="770101001" oninput="render()">
+          <input type="text" id="buyKpp" value="770101001" oninput="render()">
         </div>
       </div>
       <div class="form-group">
-        <label>Адрес покупателя</label>
-        <input type="text" id="buyerAddr" value="101000, г. Москва, ул. Мясницкая, д. 15" oninput="render()">
+        <label>Юридический адрес</label>
+        <input type="text" id="buyAddr" value="101000, г. Москва, ул. Мясницкая, д. 15" oninput="render()">
       </div>
     </div>
 
-    <!-- Специфические поля для Доверенности -->
     <div class="section-group" id="poaSection" style="display:none;">
-      <h3>4. Данные доверенного лица (М-2)</h3>
+      <h3>4. Данные доверенного лица</h3>
       <div class="form-group">
-        <label>Срок действия доверенности (по дату)</label>
-        <input type="date" id="poaValidUntil" oninput="render()">
+        <label>Доверенность действительна по</label>
+        <input type="date" id="poaValid" oninput="render()">
       </div>
       <div class="form-group">
-        <label>ФИО представителя (в дательном падеже: кому выдана)</label>
+        <label>Кому выдана (ФИО в дательном падеже)</label>
         <input type="text" id="poaPerson" value="Петрову Петру Петровичу" oninput="render()">
       </div>
       <div class="form-group">
-        <label>Должность представителя</label>
+        <label>Должность</label>
         <input type="text" id="poaRole" value="менеджеру по закупкам" oninput="render()">
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Паспорт: серия и номер</label>
+          <label>Паспорт (серия и номер)</label>
           <input type="text" id="poaPassNum" value="45 10 № 123456" oninput="render()">
         </div>
         <div class="form-group">
@@ -439,126 +393,52 @@
       </div>
     </div>
 
-    <div class="section-group" style="border:none;">
-      <h3>5. Товары / Услуги</h3>
+    <div class="section-group">
+      <h3>5. Товары и услуги</h3>
       <div id="itemsList"></div>
-      <button class="btn btn-secondary" style="width:100%;" onclick="addItem()">+ Добавить позицию</button>
+      <button class="btn btn-secondary" style="width:100%; justify-content:center;" onclick="addItem()">+ Добавить позицию</button>
     </div>
   </div>
 
-  <!-- Правая колонка: Предпросмотр документа -->
   <div class="preview-wrapper">
-    <div id="docPreview" class="doc-sheet"></div>
+    <div id="preview" class="document-page"></div>
   </div>
 </div>
 
 <script>
-  // Регистрация встроенного PWA-манифеста и Service Worker для офлайн-работы на iPhone/Android
-  (function initOfflinePWA() {
-    const badge = document.getElementById('offlineStatus');
-
-    // Генерируем встроенный Web App Manifest (для корректной иконки на экране Домой)
-    const manifestObj = {
-      name: "Документы для ИП",
-      short_name: "Документы ИП",
-      start_url: location.href,
-      display: "standalone",
-      background_color: "#f1f5f9",
-      theme_color: "#2563eb",
-      icons: [{
-        src: "data:image/svg+xml;base64," + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#2563eb"/><text x="50" y="65" font-size="50" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="bold">ИП</text></svg>'),
-        sizes: "192x192",
-        type: "image/svg+xml"
-      }]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-    const manifestLink = document.createElement('link');
-    manifestLink.rel = 'manifest';
-    manifestLink.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(manifestLink);
-
-    // Кэшируем всю страницу в localStorage как резерв и регистрируем Service Worker (при HTTPS)
-    try {
-      localStorage.setItem('ip_app_cached_v1', 'true');
-    } catch (e) {}
-
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      const swCode = `
-        const CACHE_NAME = 'ip-docs-offline-v1';
-        self.addEventListener('install', (event) => {
-          event.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href.split('#')[0], './']))
-              .catch(() => {})
-          );
-          self.skipWaiting();
-        });
-        self.addEventListener('activate', (event) => {
-          event.waitUntil(self.clients.claim());
-        });
-        self.addEventListener('fetch', (event) => {
-          event.respondWith(
-            caches.match(event.request).then((cached) => {
-              return cached || fetch(event.request).then((response) => {
-                const clone = response.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-                return response;
-              }).catch(() => caches.match('./'));
-            })
-          );
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(swBlob);
-
-      navigator.serviceWorker.register(swUrl)
-        .then(() => {
-          badge.textContent = '✓ Готово к офлайн';
-          badge.classList.remove('pending');
-        })
-        .catch(() => {
-          badge.textContent = '✓ Автономный режим';
-          badge.classList.remove('pending');
-        });
-    } else {
-      badge.textContent = '✓ Автономный файл';
-      badge.classList.remove('pending');
-    }
-  })();
-
   let currentDoc = 'invoice';
   let items = [
     { name: 'Разработка дизайн-макета сайта', unit: 'усл.', qty: 1, price: 25000 },
     { name: 'Настройка рекламной кампании', unit: 'шт.', qty: 2, price: 7500 }
   ];
 
-  // Инициализация дат
   const today = new Date();
   document.getElementById('docDate').value = today.toISOString().split('T')[0];
-  const nextTenDays = new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000);
-  document.getElementById('poaValidUntil').value = nextTenDays.toISOString().split('T')[0];
+  const validUntil = new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000);
+  document.getElementById('poaValid').value = validUntil.toISOString().split('T')[0];
 
-  // Загрузка сохраненного профиля ИП из localStorage
-  window.addEventListener('DOMContentLoaded', () => {
-    const saved = localStorage.getItem('ip_profile_v1');
-    if (saved) {
-      try {
-        const data = JSON.parse(saved);
-        ['sellerName', 'sellerInn', 'sellerOgrnip', 'sellerAddr', 'sellerRs', 'sellerBik', 'sellerBank', 'sellerKs'].forEach(id => {
-          if (data[id]) document.getElementById(id).value = data[id];
-        });
-      } catch (e) {}
-    }
-    renderItemsEditor();
-    render();
-  });
+  function loadProfile() {
+    try {
+      const saved = localStorage.getItem('ip_doc_profile_v1');
+      if (!saved) return;
+      const d = JSON.parse(saved);
+      ['suppName','suppInn','suppOgrn','suppAddr','suppRs','suppBik','suppBank','suppKs'].forEach(id => {
+        if (d[id] !== undefined) document.getElementById(id).value = d[id];
+      });
+    } catch (e) {}
+  }
 
   function saveProfile() {
-    const data = {};
-    ['sellerName', 'sellerInn', 'sellerOgrnip', 'sellerAddr', 'sellerRs', 'sellerBik', 'sellerBank', 'sellerKs'].forEach(id => {
-      data[id] = document.getElementById(id).value;
+    const d = {};
+    ['suppName','suppInn','suppOgrn','suppAddr','suppRs','suppBik','suppBank','suppKs'].forEach(id => {
+      d[id] = document.getElementById(id).value;
     });
-    localStorage.setItem('ip_profile_v1', JSON.stringify(data));
-    alert('Реквизиты вашего ИП сохранены в памяти этого браузера!');
+    try {
+      localStorage.setItem('ip_doc_profile_v1', JSON.stringify(d));
+      alert('Реквизиты ИП сохранены в памяти браузера!');
+    } catch (e) {
+      alert('Не удалось сохранить реквизиты в текущем режиме браузера.');
+    }
   }
 
   function switchDoc(docType) {
@@ -566,46 +446,54 @@
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.doc === docType);
     });
-    document.getElementById('updStatusGroup').style.display = (docType === 'upd') ? 'block' : 'none';
-    document.getElementById('poaSection').style.display = (docType === 'poa') ? 'block' : 'none';
+    document.getElementById('updStatusGroup').style.display = docType === 'upd' ? 'block' : 'none';
+    document.getElementById('poaSection').style.display = docType === 'poa' ? 'block' : 'none';
     render();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function renderItemsEditor() {
     const container = document.getElementById('itemsList');
     container.innerHTML = '';
     items.forEach((item, idx) => {
-      const div = document.createElement('div');
-      div.className = 'item-card';
-      div.innerHTML = `
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
         <div class="item-header">
           <span>Позиция #${idx + 1}</span>
           ${items.length > 1 ? `<button class="btn btn-danger" onclick="removeItem(${idx})">Удалить</button>` : ''}
         </div>
         <div class="form-group">
-          <input type="text" placeholder="Наименование товара или услуги" value="${escapeHtml(item.name)}" oninput="updateItem(${idx}, 'name', this.value)">
+          <input type="text" placeholder="Наименование" value="${escapeHtml(item.name)}" oninput="updateItem(${idx}, 'name', this.value)">
         </div>
         <div class="item-grid">
           <div>
-            <label>Ед. изм.</label>
+            <label>Ед.</label>
             <input type="text" value="${escapeHtml(item.unit)}" oninput="updateItem(${idx}, 'unit', this.value)">
           </div>
           <div>
             <label>Кол-во</label>
-            <input type="number" min="0.01" step="any" value="${item.qty}" oninput="updateItem(${idx}, 'qty', parseFloat(this.value) || 0)">
+            <input type="number" step="any" value="${item.qty}" oninput="updateItem(${idx}, 'qty', parseFloat(this.value) || 0)">
           </div>
-          <div style="grid-column: span 2;">
-            <label>Цена (руб.)</label>
-            <input type="number" min="0" step="any" value="${item.price}" oninput="updateItem(${idx}, 'price', parseFloat(this.value) || 0)">
+          <div>
+            <label>Цена, ₽</label>
+            <input type="number" step="any" value="${item.price}" oninput="updateItem(${idx}, 'price', parseFloat(this.value) || 0)">
           </div>
         </div>
       `;
-      container.appendChild(div);
+      container.appendChild(card);
     });
   }
 
   function addItem() {
-    items.push({ name: 'Новая позиция', unit: 'шт.', qty: 1, price: 1000 });
+    items.push({ name: 'Новая услуга или товар', unit: 'шт.', qty: 1, price: 1000 });
     renderItemsEditor();
     render();
   }
@@ -621,15 +509,11 @@
     render();
   }
 
-  function escapeHtml(str) {
-    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
   function formatDateRu(isoDate) {
-    if (!isoDate) return '«___» __________ 202_ г.';
+    if (!isoDate) return '«___» ________ 202_ г.';
     const parts = isoDate.split('-');
     if (parts.length !== 3) return isoDate;
-    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
     return `«${parts[2]}» ${months[parseInt(parts[1], 10) - 1]} ${parts[0]} г.`;
   }
 
@@ -639,14 +523,14 @@
     return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : isoDate;
   }
 
-  function formatMoney(num) {
+  function fmtMoney(num) {
     return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  function numberToWordsRu(amount) {
-    const rubles = Math.floor(amount);
-    const kopecks = Math.round((amount - rubles) * 100);
-    const kopStr = String(kopecks).padStart(2, '0');
+  function numToWordsRu(amount) {
+    const rub = Math.floor(amount);
+    const kop = Math.round((amount - rub) * 100);
+    const kopStr = String(kop).padStart(2, '0');
 
     const ones = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
     const onesFem = ['', 'одна', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'];
@@ -667,144 +551,118 @@
       let res = [];
       const h = Math.floor(n / 100);
       const t = Math.floor((n % 100) / 10);
-      const o = n % 10;
+      const u = n % 10;
       if (h > 0) res.push(hundreds[h]);
       if (t === 1) {
-        res.push(teens[o]);
+        res.push(teens[u]);
       } else {
         if (t > 1) res.push(tens[t]);
-        if (o > 0) res.push(isFem ? onesFem[o] : ones[o]);
+        if (u > 0) res.push(isFem ? onesFem[u] : ones[u]);
       }
       return res.join(' ');
     }
 
-    if (rubles === 0) {
-      return `Ноль рублей ${kopStr} ${morph(kopecks, 'копейка', 'копейки', 'копеек')}`;
+    if (rub === 0) {
+      return `Ноль рублей ${kopStr} ${morph(kop, 'копейка', 'копейки', 'копеек')}`;
     }
 
     let parts = [];
-    const millions = Math.floor(rubles / 1000000);
-    const thousands = Math.floor((rubles % 1000000) / 1000);
-    const rest = rubles % 1000;
+    const millions = Math.floor(rub / 1000000);
+    const thousands = Math.floor((rub % 1000000) / 1000);
+    const rest = rub % 1000;
 
-    if (millions > 0) {
-      parts.push(triplet(millions, false) + ' ' + morph(millions, 'миллион', 'миллиона', 'миллионов'));
-    }
-    if (thousands > 0) {
-      parts.push(triplet(thousands, true) + ' ' + morph(thousands, 'тысяча', 'тысячи', 'тысяч'));
-    }
-    if (rest > 0) {
-      parts.push(triplet(rest, false));
-    }
+    if (millions > 0) parts.push(triplet(millions, false) + ' ' + morph(millions, 'миллион', 'миллиона', 'миллионов'));
+    if (thousands > 0) parts.push(triplet(thousands, true) + ' ' + morph(thousands, 'тысяча', 'тысячи', 'тысяч'));
+    if (rest > 0) parts.push(triplet(rest, false));
 
     let text = parts.join(' ').trim();
     text = text.charAt(0).toUpperCase() + text.slice(1);
-    const rubWord = morph(rubles, 'рубль', 'рубля', 'рублей');
-    const kopWord = morph(kopecks, 'копейка', 'копейки', 'копеек');
-    return `${text} ${rubWord} ${kopStr} ${kopWord}`;
+    return `${text} ${morph(rub, 'рубль', 'рубля', 'рублей')} ${kopStr} ${morph(kop, 'копейка', 'копейки', 'копеек')}`;
   }
 
-  function getTotals() {
+  function render() {
+    const val = id => escapeHtml(document.getElementById(id).value);
+    const docNum = val('docNum');
+    const docDateRaw = document.getElementById('docDate').value;
+    const docDateRu = formatDateRu(docDateRaw);
+    const docDateShort = formatDateShort(docDateRaw);
+    const docBasis = val('docBasis');
+
+    const suppName = val('suppName');
+    const suppInn = val('suppInn');
+    const suppOgrn = val('suppOgrn');
+    const suppAddr = val('suppAddr');
+    const suppRs = val('suppRs');
+    const suppBik = val('suppBik');
+    const suppBank = val('suppBank');
+    const suppKs = val('suppKs');
+
+    const buyName = val('buyName');
+    const buyInn = val('buyInn');
+    const buyKpp = val('buyKpp');
+    const buyAddr = val('buyAddr');
+
     const vatRate = document.getElementById('vatRate').value;
-    let total = 0;
-    const rows = items.map((item, i) => {
+    const suppShort = suppName.replace(/^ИП\s+/i, '');
+
+    let totalSum = 0;
+    const rows = items.map((item, idx) => {
       const sum = item.qty * item.price;
-      total += sum;
+      totalSum += sum;
       let vatSum = 0;
       if (vatRate !== 'none') {
         const rate = parseFloat(vatRate);
         vatSum = sum * rate / (100 + rate);
       }
-      return { ...item, index: i + 1, sum, vatSum };
+      return { ...item, idx: idx + 1, sum, vatSum };
     });
 
     let totalVat = 0;
     if (vatRate !== 'none') {
       const rate = parseFloat(vatRate);
-      totalVat = total * rate / (100 + rate);
+      totalVat = totalSum * rate / (100 + rate);
     }
 
-    return { rows, total, totalVat, vatRate };
-  }
-
-  function render() {
-    const v = id => escapeHtml(document.getElementById(id).value);
-    const docNum = v('docNum');
-    const docDateRaw = document.getElementById('docDate').value;
-    const docDateRu = formatDateRu(docDateRaw);
-    const docDateShort = formatDateShort(docDateRaw);
-    const docBasis = v('docBasis');
-
-    const sellerName = v('sellerName');
-    const sellerInn = v('sellerInn');
-    const sellerOgrnip = v('sellerOgrnip');
-    const sellerAddr = v('sellerAddr');
-    const sellerRs = v('sellerRs');
-    const sellerBik = v('sellerBik');
-    const sellerBank = v('sellerBank');
-    const sellerKs = v('sellerKs');
-
-    const buyerName = v('buyerName');
-    const buyerInn = v('buyerInn');
-    const buyerKpp = v('buyerKpp');
-    const buyerAddr = v('buyerAddr');
-
-    const { rows, total, totalVat, vatRate } = getTotals();
-    const preview = document.getElementById('docPreview');
+    const preview = document.getElementById('preview');
 
     if (currentDoc === 'invoice') {
       preview.innerHTML = `
-        <table>
+        <table class="doc-table">
           <tr>
-            <td colspan="2" rowspan="2" style="width:55%;">
-              ${sellerBank}<br>
-              <span class="muted-note">Банк получателя</span>
-            </td>
-            <td style="width:12%;">БИК</td>
-            <td style="width:33%;">${sellerBik}</td>
+            <td colspan="2" rowspan="2" style="width:55%">${suppBank}<br><span class="muted-note">Банк получателя</span></td>
+            <td style="width:12%">БИК</td>
+            <td>${suppBik}</td>
           </tr>
           <tr>
             <td>Сч. №</td>
-            <td>${sellerKs}</td>
+            <td>${suppKs}</td>
           </tr>
           <tr>
-            <td style="width:27%;">ИНН ${sellerInn}</td>
-            <td style="width:28%;">КПП —</td>
+            <td>ИНН ${suppInn}</td>
+            <td>КПП —</td>
             <td rowspan="2">Сч. №</td>
-            <td rowspan="2">${sellerRs}</td>
+            <td rowspan="2">${suppRs}</td>
           </tr>
           <tr>
-            <td colspan="2">
-              ${sellerName}<br>
-              <span class="muted-note">Получатель</span>
-            </td>
+            <td colspan="2">${suppName}<br><span class="muted-note">Получатель</span></td>
           </tr>
         </table>
 
         <div class="doc-title">Счет на оплату № ${docNum} от ${docDateRu}</div>
 
-        <table class="no-border" style="margin-bottom:12px;">
-          <tr>
-            <td style="width:110px;">Поставщик:</td>
-            <td class="bold">${sellerName}, ИНН ${sellerInn}, ОГРНИП ${sellerOgrnip}, ${sellerAddr}</td>
-          </tr>
-          <tr>
-            <td>Покупатель:</td>
-            <td class="bold">${buyerName}, ИНН ${buyerInn}${buyerKpp ? ', КПП ' + buyerKpp : ''}, ${buyerAddr}</td>
-          </tr>
-          <tr>
-            <td>Основание:</td>
-            <td>${docBasis}</td>
-          </tr>
+        <table class="doc-table no-border" style="margin-bottom:12px;">
+          <tr><td style="width:105px;">Поставщик:</td><td class="bold">${suppName}, ИНН ${suppInn}, ОГРНИП ${suppOgrn}, ${suppAddr}</td></tr>
+          <tr><td>Покупатель:</td><td class="bold">${buyName}, ИНН ${buyInn}${buyKpp ? ', КПП ' + buyKpp : ''}, ${buyAddr}</td></tr>
+          <tr><td>Основание:</td><td>${docBasis}</td></tr>
         </table>
 
-        <table>
+        <table class="doc-table">
           <thead>
             <tr>
               <th style="width:35px;">№</th>
               <th>Товары (работы, услуги)</th>
               <th style="width:65px;">Кол-во</th>
-              <th style="width:55px;">Ед.</th>
+              <th style="width:50px;">Ед.</th>
               <th style="width:90px;">Цена</th>
               <th style="width:100px;">Сумма</th>
             </tr>
@@ -812,270 +670,218 @@
           <tbody>
             ${rows.map(r => `
               <tr>
-                <td class="text-center">${r.index}</td>
+                <td class="text-center">${r.idx}</td>
                 <td>${escapeHtml(r.name)}</td>
                 <td class="text-right">${r.qty}</td>
                 <td class="text-center">${escapeHtml(r.unit)}</td>
-                <td class="text-right">${formatMoney(r.price)}</td>
-                <td class="text-right">${formatMoney(r.sum)}</td>
+                <td class="text-right">${fmtMoney(r.price)}</td>
+                <td class="text-right">${fmtMoney(r.sum)}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
 
-        <table class="no-border" style="width:320px; margin-left:auto;">
-          <tr>
-            <td class="text-right bold">Итого:</td>
-            <td class="text-right bold" style="width:110px;">${formatMoney(total)}</td>
-          </tr>
-          <tr>
-            <td class="text-right bold">${vatRate === 'none' ? 'Без налога (НДС):' : `В том числе НДС (${vatRate}%):`}</td>
-            <td class="text-right bold">${vatRate === 'none' ? '—' : formatMoney(totalVat)}</td>
-          </tr>
-          <tr>
-            <td class="text-right bold">Всего к оплате:</td>
-            <td class="text-right bold">${formatMoney(total)}</td>
-          </tr>
+        <table class="doc-table no-border" style="width:320px; margin-left:auto;">
+          <tr><td class="text-right bold">Итого:</td><td class="text-right bold" style="width:110px;">${fmtMoney(totalSum)}</td></tr>
+          <tr><td class="text-right bold">${vatRate === 'none' ? 'Без налога (НДС):' : `В том числе НДС (${vatRate}%):`}</td><td class="text-right bold">${vatRate === 'none' ? '—' : fmtMoney(totalVat)}</td></tr>
+          <tr><td class="text-right bold">Всего к оплате:</td><td class="text-right bold">${fmtMoney(totalSum)}</td></tr>
         </table>
 
-        <p>Всего наименований ${rows.length}, на сумму ${formatMoney(total)} руб.<br>
-        <span class="bold">${numberToWordsRu(total)}</span></p>
+        <p style="margin-top:10px;">
+          Всего наименований ${rows.length}, на сумму ${fmtMoney(totalSum)} руб.<br>
+          <span class="bold">${numToWordsRu(totalSum)}</span>
+        </p>
 
-        <div style="border-top:1px solid #000; padding-top:14px; margin-top:24px;">
-          <p>Индивидуальный предприниматель <span class="sign-line"></span> / ${sellerName.replace(/^ИП\s+/i, '')} /</p>
-          <p class="muted-note">М.П. (при наличии печати)</p>
+        <div style="border-top: 1px solid #000; padding-top: 16px; margin-top: 28px;">
+          <p>Индивидуальный предприниматель <span class="sign-line"></span> / ${suppShort} /</p>
+          <p class="muted-note" style="margin-top:14px;">М.П. (при наличии печати)</p>
         </div>
       `;
     } else if (currentDoc === 'upd') {
-      const updStatus = v('updStatus');
+      const updStatus = val('updStatus');
       preview.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:8px;">
           <div style="width:140px; border:1px solid #000; padding:6px;">
-            <div class="bold">Универсальный передаточный документ</div>
-            <div style="margin-top:6px;">Статус: <span style="border:1px solid #000; padding:1px 6px; font-weight:bold;">${updStatus}</span></div>
+            <div class="bold" style="font-size:10pt;">Универсальный передаточный документ</div>
+            <div style="margin-top:6px;">Статус: <span style="border:1px solid #000; padding:2px 6px; font-weight:bold;">${updStatus}</span></div>
           </div>
-          <div style="flex:1; padding-left:14px;">
-            <div class="bold" style="font-size:11pt;">Счет-фактура № ${docNum} от ${docDateRu}</div>
-            <div class="muted-note">Исправление № — от —</div>
-            <div style="margin-top:6px; font-size:9pt;">
-              <strong>Продавец:</strong> ${sellerName}<br>
-              <strong>Адрес:</strong> ${sellerAddr}<br>
-              <strong>ИНН/КПП продавца:</strong> ${sellerInn} / —<br>
-              <strong>Грузоотправитель и его адрес:</strong> он же<br>
-              <strong>Грузополучатель и его адрес:</strong> ${buyerName}, ${buyerAddr}<br>
-              <strong>Покупатель:</strong> ${buyerName}<br>
-              <strong>Адрес:</strong> ${buyerAddr}<br>
-              <strong>ИНН/КПП покупателя:</strong> ${buyerInn}${buyerKpp ? ' / ' + buyerKpp : ''}<br>
-              <strong>Валюта:</strong> Российский рубль, код 643
-            </div>
+          <div style="flex:1; padding-left:14px; font-size:9.5pt;">
+            <div class="bold" style="font-size:11pt; margin-bottom:4px;">Счет-фактура № ${docNum} от ${docDateRu}</div>
+            <div><b>Продавец:</b> ${suppName}, адрес: ${suppAddr}, ИНН ${suppInn}</div>
+            <div><b>Грузоотправитель и его адрес:</b> он же</div>
+            <div><b>Грузополучатель и его адрес:</b> ${buyName}, ${buyAddr}</div>
+            <div><b>Покупатель:</b> ${buyName}, адрес: ${buyAddr}, ИНН/КПП ${buyInn}${buyKpp ? '/' + buyKpp : ''}</div>
+            <div><b>Валюта:</b> наименование, код — Российский рубль, 643</div>
           </div>
         </div>
 
-        <table>
+        <table class="doc-table">
           <thead>
             <tr>
-              <th style="width:30px;">№</th>
-              <th>Наименование товара (описание выполненных работ, оказанных услуг)</th>
-              <th style="width:50px;">Ед. изм.</th>
-              <th style="width:55px;">Кол-во</th>
-              <th style="width:75px;">Цена</th>
-              <th style="width:85px;">Стоимость без НДС</th>
-              <th style="width:55px;">Ставка НДС</th>
-              <th style="width:70px;">Сумма НДС</th>
-              <th style="width:85px;">Стоимость с НДС</th>
+              <th>№</th>
+              <th>Наименование товара (описание выполненных работ, услуг)</th>
+              <th>Ед. изм.</th>
+              <th>Кол-во</th>
+              <th>Цена за ед.</th>
+              <th>Стоимость без НДС</th>
+              <th>Ставка НДС</th>
+              <th>Сумма НДС</th>
+              <th>Стоимость с НДС</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.map(r => {
-              const noVat = r.sum - r.vatSum;
-              return `
-                <tr>
-                  <td class="text-center">${r.index}</td>
-                  <td>${escapeHtml(r.name)}</td>
-                  <td class="text-center">${escapeHtml(r.unit)}</td>
-                  <td class="text-right">${r.qty}</td>
-                  <td class="text-right">${formatMoney(r.price)}</td>
-                  <td class="text-right">${formatMoney(noVat)}</td>
-                  <td class="text-center">${vatRate === 'none' ? 'Без НДС' : vatRate + '%'}</td>
-                  <td class="text-right">${vatRate === 'none' ? '—' : formatMoney(r.vatSum)}</td>
-                  <td class="text-right">${formatMoney(r.sum)}</td>
-                </tr>
-              `;
-            }).join('')}
+            ${rows.map(r => `
+              <tr>
+                <td class="text-center">${r.idx}</td>
+                <td>${escapeHtml(r.name)}</td>
+                <td class="text-center">${escapeHtml(r.unit)}</td>
+                <td class="text-right">${r.qty}</td>
+                <td class="text-right">${fmtMoney(r.price)}</td>
+                <td class="text-right">${fmtMoney(r.sum - r.vatSum)}</td>
+                <td class="text-center">${vatRate === 'none' ? 'Без НДС' : vatRate + '%'}</td>
+                <td class="text-right">${vatRate === 'none' ? '—' : fmtMoney(r.vatSum)}</td>
+                <td class="text-right">${fmtMoney(r.sum)}</td>
+              </tr>
+            `).join('')}
             <tr class="bold">
               <td colspan="5">Всего к оплате</td>
-              <td class="text-right">${formatMoney(total - totalVat)}</td>
+              <td class="text-right">${fmtMoney(totalSum - totalVat)}</td>
               <td class="text-center">Х</td>
-              <td class="text-right">${vatRate === 'none' ? '—' : formatMoney(totalVat)}</td>
-              <td class="text-right">${formatMoney(total)}</td>
+              <td class="text-right">${vatRate === 'none' ? '—' : fmtMoney(totalVat)}</td>
+              <td class="text-right">${fmtMoney(totalSum)}</td>
             </tr>
           </tbody>
         </table>
 
-        <div style="font-size:9pt; margin-top:8px;">
-          <strong>Основание передачи (сдачи) / получения (приемки):</strong> ${docBasis}
+        <div style="font-size:9.5pt; margin-top:8px;">
+          <b>Основание передачи (сдачи) / получения (приемки):</b> ${docBasis}
         </div>
 
-        <div class="sign-block" style="font-size:9pt; border-top:1px solid #000; padding-top:10px;">
-          <div style="flex:1;">
+        <div class="sign-block" style="font-size:9.5pt; border-top:1px solid #000; padding-top:12px;">
+          <div style="flex:1; min-width:260px;">
             <div class="bold">Товар (груз) передал / услуги сдал:</div>
-            <div style="margin-top:14px;">Индивидуальный предприниматель <span class="sign-line"></span> / ${sellerName.replace(/^ИП\s+/i, '')} /</div>
-            <div style="margin-top:8px;">Дата отгрузки: ${docDateRu}</div>
-            <div class="muted-note">М.П.</div>
+            <div style="margin-top:14px;">ИП <span class="sign-line"></span> / ${suppShort} /</div>
+            <div style="margin-top:8px;">Дата отгрузки, передачи: ${docDateRu}</div>
+            <div class="muted-note" style="margin-top:10px;">М.П.</div>
           </div>
-          <div style="flex:1;">
+          <div style="flex:1; min-width:260px;">
             <div class="bold">Товар (груз) получил / услуги принял:</div>
-            <div style="margin-top:14px;">Должность <span class="sign-line"></span> / <span class="sign-line"></span> /</div>
-            <div style="margin-top:8px;">Дата получения: «___» __________ 202_ г.</div>
-            <div class="muted-note">М.П.</div>
+            <div style="margin-top:14px;">Должность <span class="sign-line"></span> / <span class="sign-line" style="min-width:100px;"></span> /</div>
+            <div style="margin-top:8px;">Дата получения: «___» ________ 202_ г.</div>
+            <div class="muted-note" style="margin-top:10px;">М.П.</div>
           </div>
         </div>
       `;
     } else if (currentDoc === 'torg12') {
       preview.innerHTML = `
         <div class="text-right muted-note">Унифицированная форма № ТОРГ-12</div>
-        <table class="no-border" style="margin-bottom:8px;">
-          <tr>
-            <td style="width:140px;">Грузоотправитель:</td>
-            <td class="bold">${sellerName}, ИНН ${sellerInn}, ${sellerAddr}, р/с ${sellerRs} в ${sellerBank}, БИК ${sellerBik}</td>
-          </tr>
-          <tr>
-            <td>Грузополучатель:</td>
-            <td class="bold">${buyerName}, ИНН ${buyerInn}${buyerKpp ? ', КПП ' + buyerKpp : ''}, ${buyerAddr}</td>
-          </tr>
-          <tr>
-            <td>Поставщик:</td>
-            <td>${sellerName}, ИНН ${sellerInn}, ОГРНИП ${sellerOgrnip}</td>
-          </tr>
-          <tr>
-            <td>Плательщик:</td>
-            <td>${buyerName}, ИНН ${buyerInn}</td>
-          </tr>
-          <tr>
-            <td>Основание:</td>
-            <td>${docBasis}</td>
-          </tr>
+        <table class="doc-table no-border" style="margin-top:6px;">
+          <tr><td style="width:140px;">Грузоотправитель:</td><td class="bold">${suppName}, ИНН ${suppInn}, ${suppAddr}, р/с ${suppRs} в ${suppBank}, БИК ${suppBik}</td></tr>
+          <tr><td>Грузополучатель:</td><td class="bold">${buyName}, ИНН ${buyInn}${buyKpp ? ', КПП ' + buyKpp : ''}, ${buyAddr}</td></tr>
+          <tr><td>Поставщик:</td><td>${suppName}, ОГРНИП ${suppOgrn}</td></tr>
+          <tr><td>Плательщик:</td><td>${buyName}</td></tr>
+          <tr><td>Основание:</td><td>${docBasis}</td></tr>
         </table>
 
-        <div class="text-center bold" style="font-size:12pt; margin:10px 0;">
+        <div class="text-center bold" style="font-size:12pt; margin:12px 0;">
           ТОВАРНАЯ НАКЛАДНАЯ № ${docNum} от ${docDateShort}
         </div>
 
-        <table>
+        <table class="doc-table">
           <thead>
             <tr>
-              <th style="width:30px;">№</th>
-              <th>Наименование, характеристика товара</th>
-              <th style="width:55px;">Ед. изм.</th>
-              <th style="width:60px;">Кол-во (мест/шт)</th>
-              <th style="width:80px;">Цена, руб. коп.</th>
-              <th style="width:90px;">Сумма без НДС</th>
-              <th style="width:60px;">НДС ставка</th>
-              <th style="width:75px;">Сумма НДС</th>
-              <th style="width:90px;">Сумма с НДС</th>
+              <th>№</th>
+              <th>Наименование товара</th>
+              <th>Ед. изм.</th>
+              <th>Кол-во</th>
+              <th>Цена</th>
+              <th>Сумма без НДС</th>
+              <th>Ставка НДС</th>
+              <th>Сумма НДС</th>
+              <th>Сумма с НДС</th>
             </tr>
           </thead>
           <tbody>
             ${rows.map(r => `
               <tr>
-                <td class="text-center">${r.index}</td>
+                <td class="text-center">${r.idx}</td>
                 <td>${escapeHtml(r.name)}</td>
                 <td class="text-center">${escapeHtml(r.unit)}</td>
                 <td class="text-right">${r.qty}</td>
-                <td class="text-right">${formatMoney(r.price)}</td>
-                <td class="text-right">${formatMoney(r.sum - r.vatSum)}</td>
+                <td class="text-right">${fmtMoney(r.price)}</td>
+                <td class="text-right">${fmtMoney(r.sum - r.vatSum)}</td>
                 <td class="text-center">${vatRate === 'none' ? 'Без НДС' : vatRate + '%'}</td>
-                <td class="text-right">${vatRate === 'none' ? '—' : formatMoney(r.vatSum)}</td>
-                <td class="text-right">${formatMoney(r.sum)}</td>
+                <td class="text-right">${vatRate === 'none' ? '—' : fmtMoney(r.vatSum)}</td>
+                <td class="text-right">${fmtMoney(r.sum)}</td>
               </tr>
             `).join('')}
             <tr class="bold">
               <td colspan="3" class="text-right">Итого по накладной:</td>
               <td class="text-right">${rows.reduce((s, r) => s + r.qty, 0)}</td>
               <td class="text-center">Х</td>
-              <td class="text-right">${formatMoney(total - totalVat)}</td>
+              <td class="text-right">${fmtMoney(totalSum - totalVat)}</td>
               <td class="text-center">Х</td>
-              <td class="text-right">${vatRate === 'none' ? '—' : formatMoney(totalVat)}</td>
-              <td class="text-right">${formatMoney(total)}</td>
+              <td class="text-right">${vatRate === 'none' ? '—' : fmtMoney(totalVat)}</td>
+              <td class="text-right">${fmtMoney(totalSum)}</td>
             </tr>
           </tbody>
         </table>
 
-        <p>Товарная накладная имеет приложение на ___ листах и содержит ${rows.length} порядковых номеров записей.<br>
-        Всего отпущено на сумму: <span class="bold">${numberToWordsRu(total)}</span></p>
+        <p>Всего отпущено на сумму: <span class="bold">${numToWordsRu(totalSum)}</span></p>
 
         <div class="sign-block" style="border-top:1px solid #000; padding-top:12px;">
-          <div style="flex:1;">
-            <div>Отпуск груза разрешил: <span class="sign-line"></span> / ${sellerName.replace(/^ИП\s+/i, '')} /</div>
-            <div style="margin-top:14px;">Отпуск груза произвел: <span class="sign-line"></span> / ${sellerName.replace(/^ИП\s+/i, '')} /</div>
-            <div class="muted-note" style="margin-top:8px;">М.П. &nbsp;&nbsp;&nbsp; ${docDateRu}</div>
+          <div style="flex:1; min-width:260px;">
+            <div>Отпуск груза разрешил: <span class="sign-line"></span> / ${suppShort} /</div>
+            <div style="margin-top:14px;">Отпуск груза произвел: <span class="sign-line"></span> / ${suppShort} /</div>
+            <div class="muted-note" style="margin-top:12px;">М.П. &nbsp;&nbsp;&nbsp; ${docDateRu}</div>
           </div>
-          <div style="flex:1;">
+          <div style="flex:1; min-width:260px;">
             <div>По доверенности № _____ от «___» ________ 202_ г.</div>
-            <div style="margin-top:14px;">Груз принял / получил: <span class="sign-line"></span> / <span class="sign-line"></span> /</div>
-            <div class="muted-note" style="margin-top:8px;">М.П. &nbsp;&nbsp;&nbsp; «___» __________ 202_ г.</div>
+            <div style="margin-top:14px;">Груз принял: <span class="sign-line"></span> / <span class="sign-line" style="min-width:90px;"></span> /</div>
+            <div class="muted-note" style="margin-top:12px;">М.П. &nbsp;&nbsp;&nbsp; «___» ________ 202_ г.</div>
           </div>
         </div>
       `;
     } else if (currentDoc === 'poa') {
-      const poaValid = formatDateRu(document.getElementById('poaValidUntil').value);
-      const poaPerson = v('poaPerson');
-      const poaRole = v('poaRole');
-      const poaPassNum = v('poaPassNum');
-      const poaPassDate = v('poaPassDate');
-      const poaPassIssued = v('poaPassIssued');
+      const poaValid = formatDateRu(document.getElementById('poaValid').value);
+      const poaPerson = val('poaPerson');
+      const poaRole = val('poaRole');
+      const poaPassNum = val('poaPassNum');
+      const poaPassDate = val('poaPassDate');
+      const poaPassIssued = val('poaPassIssued');
 
       preview.innerHTML = `
         <div class="text-right muted-note">Типовая межотраслевая форма № М-2</div>
         <div style="border:1px solid #000; padding:8px; margin:8px 0;">
-          <div><strong>Организация / ИП (выдавшая доверенность):</strong> ${buyerName}, ИНН ${buyerInn}${buyerKpp ? ', КПП ' + buyerKpp : ''}, ${buyerAddr}</div>
+          <b>Организация / ИП, выдавший доверенность:</b> ${buyName}, ИНН ${buyInn}${buyKpp ? ', КПП ' + buyKpp : ''}, адрес: ${buyAddr}
         </div>
 
         <div class="text-center bold" style="font-size:13pt; margin:14px 0;">
           ДОВЕРЕННОСТЬ № ${docNum}
         </div>
 
-        <table class="no-border" style="margin-bottom:10px;">
-          <tr>
-            <td style="width:180px;">Дата выдачи:</td>
-            <td class="bold">${docDateRu}</td>
-          </tr>
-          <tr>
-            <td>Доверенность действительна по:</td>
-            <td class="bold">${poaValid}</td>
-          </tr>
-          <tr>
-            <td>Выдана:</td>
-            <td>${poaRole} <span class="bold">${poaPerson}</span></td>
-          </tr>
-          <tr>
-            <td>Паспорт:</td>
-            <td>серия, номер <span class="bold">${poaPassNum}</span>, выдан ${poaPassDate} (${poaPassIssued})</td>
-          </tr>
-          <tr>
-            <td>На получение от:</td>
-            <td class="bold">${sellerName}, ИНН ${sellerInn}, ОГРНИП ${sellerOgrnip}</td>
-          </tr>
-          <tr>
-            <td>Материальных ценностей по:</td>
-            <td>${docBasis}</td>
-          </tr>
+        <table class="doc-table no-border" style="margin-bottom:12px;">
+          <tr><td style="width:180px;">Дата выдачи:</td><td class="bold">${docDateRu}</td></tr>
+          <tr><td>Доверенность действительна по:</td><td class="bold">${poaValid}</td></tr>
+          <tr><td>Выдана:</td><td>${poaRole} <span class="bold">${poaPerson}</span></td></tr>
+          <tr><td>Паспорт:</td><td><span class="bold">${poaPassNum}</span>, выдан ${poaPassDate} (${poaPassIssued})</td></tr>
+          <tr><td>На получение от:</td><td class="bold">${suppName}, ИНН ${suppInn}, ОГРНИП ${suppOgrn}</td></tr>
+          <tr><td>Материальных ценностей по:</td><td>${docBasis}</td></tr>
         </table>
 
-        <div class="bold" style="margin:10px 0 6px 0;">Перечень товарно-материальных ценностей, подлежащих получению:</div>
-        <table>
+        <table class="doc-table">
           <thead>
             <tr>
               <th style="width:40px;">№</th>
-              <th>Материальные ценности (наименование)</th>
+              <th>Материальные ценности</th>
               <th style="width:80px;">Ед. изм.</th>
-              <th style="width:140px;">Количество (прописью / цифрами)</th>
+              <th style="width:90px;">Количество</th>
             </tr>
           </thead>
           <tbody>
             ${rows.map(r => `
               <tr>
-                <td class="text-center">${r.index}</td>
+                <td class="text-center">${r.idx}</td>
                 <td>${escapeHtml(r.name)}</td>
                 <td class="text-center">${escapeHtml(r.unit)}</td>
                 <td class="text-center">${r.qty}</td>
@@ -1086,13 +892,17 @@
 
         <div style="margin-top:20px;">
           <p>Подпись лица, получившего доверенность <span class="sign-line"></span> удостоверяем.</p>
-          <p style="margin-top:22px;">Руководитель / Индивидуальный предприниматель <span class="sign-line"></span> / <span class="sign-line"></span> /</p>
-          <p style="margin-top:16px;">Главный бухгалтер <span class="sign-line"></span> / <span class="sign-line"></span> /</p>
-          <p class="muted-note" style="margin-top:10px;">М.П. (при наличии печати)</p>
+          <p style="margin-top:20px;">Руководитель / ИП <span class="sign-line"></span> / <span class="sign-line" style="min-width:110px;"></span> /</p>
+          <p style="margin-top:16px;">Главный бухгалтер <span class="sign-line"></span> / <span class="sign-line" style="min-width:110px;"></span> /</p>
+          <p class="muted-note" style="margin-top:12px;">М.П.</p>
         </div>
       `;
     }
   }
+
+  loadProfile();
+  renderItemsEditor();
+  render();
 </script>
 </body>
 </html>
